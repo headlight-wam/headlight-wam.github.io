@@ -309,6 +309,7 @@
     const io = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
         if (!en.isIntersecting) return;
+        if (en.target.id === "top" && bar.scrollLeft) bar.scrollTo({ left: 0, behavior: "smooth" });
         links.forEach((a) => {
           const on = a.getAttribute("href") === "#" + en.target.id;
           a.classList.toggle("active", on);
@@ -329,9 +330,9 @@
   // IntersectionObserver they just show; reduced motion is handled in the CSS.
   function scrollEntry() {
     if (!("IntersectionObserver" in window)) return;
-    const blocks = $$(".eyebrow, .tldr, .stat, .figure:not(.flat), .sec-head > *, .abstract-block > *, " +
-      ".family, .tabs, .steps li, .card, .sub-title, .lead.small, .table-wrap, .browser, .bib, .footer .container")
-      .filter((el) => !el.closest(".hero") && !el.parentElement.closest(".card, .tabs, .browser, .family, .sec-head > *, .abstract-block > *"));
+    const blocks = $$(".statement, .stat, .figure:not(.flat), .sec-head, .abstract, .family, .tabs, .steps li, " +
+      ".card, .sub-title, .lead.small, .table-wrap, .card-foot.center, .browser, .bib, .footer .container")
+      .filter((el) => !el.closest(".hero") && !el.parentElement.closest(".card, .tabs, .browser, .family"));
     const io = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
         if (!en.isIntersecting) return;

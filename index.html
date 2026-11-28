@@ -30,11 +30,14 @@
 <header class="hero" id="top">
   <div class="hero-inner">
     <!-- Lockup: the mark is an image; the name is live text styled to match the logo's lettering. -->
-    <h1 class="lockup">
-      <img class="lockup-mark" src="static/images/logo/headlight-mark.webp" alt="" width="778" height="492" fetchpriority="high">
-      <span class="wordmark">HeadLight</span>
+    <h1 class="hero-title">
+      <span class="lockup">
+        <img class="lockup-mark" src="static/images/logo/headlight-mark.webp" alt="" width="778" height="492" fetchpriority="high">
+        <span class="wordmark">HeadLight</span>
+      </span>
+      <span class="sr-only">: </span>
+      <span class="paper-title">Targeted Adaptation of World-Action Models <br>via <em>Interaction</em> and <em>Motion</em> Heads</span>
     </h1>
-    <p class="subtitle">Targeted Adaptation of World-Action Models via Interaction and Motion Heads</p>
 
     <ul class="authors">
       <li><a href="https://zhuyuze-ai.github.io/" target="_blank" rel="noopener">Yuze Zhu</a><sup>1</sup></li>
@@ -115,8 +118,10 @@
 <!-- ============================== TL;DR ============================== -->
 <section class="section" id="overview">
   <div class="container">
-    <p class="eyebrow"><i class="cell" aria-hidden="true"></i>TL;DR</p>
-    <p class="tldr">Pretrained World-Action Models already contain a few attention heads that track <em class="c-nih">where to interact next</em> and others that track <em class="c-mot">how the robot and objects move</em>. HeadLight finds them and fine-tunes <em>only those heads</em>. It beats full fine-tuning and LoRA on unseen tasks while updating 1.1% of the parameters.</p>
+    <div class="statement">
+      <p class="eyebrow"><i class="cell" aria-hidden="true"></i>TL;DR</p>
+      <p class="tldr">Pretrained World-Action Models already contain a few attention heads that track <em class="c-nih">where to interact next</em> and others that track <em class="c-mot">how the robot and objects move</em>. HeadLight finds them and fine-tunes <em>only those heads</em>. It beats full fine-tuning and LoRA on unseen tasks while updating 1.1% of the parameters.</p>
+    </div>
 
     <div class="stats">
       <div class="stat">
@@ -146,15 +151,13 @@
       <figcaption><b>HeadLight looks inside a World-Action Model.</b> (a) Successful manipulation requires both localizing where to interact next and modeling how the robot and objects move. If either is missing, the task fails. (b) Inside pretrained WAMs we find <span class="c-nih">Next-Interaction Heads</span>, which localize upcoming grasp and release targets, and <span class="c-mot">Motion Heads</span>, whose cross-frame attention aligns with optical flow. HeadLight fine-tunes only these heads.</figcaption>
     </figure>
 
-    <div class="abstract-block">
-      <div>
-        <p class="eyebrow"><i class="cell" aria-hidden="true"></i>01</p>
-        <h2 class="section-title">Abstract</h2>
-      </div>
-      <div class="abstract">
-        <p>World-Action Models (WAMs) are a promising new paradigm of robot manipulation policies that jointly generate future video and actions. Successful manipulation requires both identifying where to interact and modeling how the robot and objects move. Yet standard adaptation methods, such as full fine-tuning and LoRA, do not explicitly select parameters aligned with these manipulation-specific capabilities. Motivated by this challenge, we discover two functionally specialized families of attention heads: <b class="c-nih">Next-Interaction Heads</b>, which localize upcoming grasp-and-release targets, and <b class="c-mot">Motion Heads</b>, which track movement across frames. Furthermore, we introduce <b>HeadLight</b>, a parameter-efficient refinement method that jointly adapts Next-Interaction Heads and Motion Heads.</p>
-        <p>On RoboTwin tasks unseen during fine-tuning, HeadLight achieves 62.28% success, compared with 57.89% for full fine-tuning and 58.66% for LoRA, while updating only 1.1% of parameters. Inference-time ablations further validate the functional importance of these heads: ablating Motion Heads reduces manipulation success from 57.89% to 0.94%, while ablating Next-Interaction Heads lowers it to 40.61%, both substantially more than ablating equally many random heads. Finally, we show that our approach is effective across multiple WAM architectures and real-robot manipulation settings.</p>
-      </div>
+    <header class="sec-head">
+      <p class="eyebrow"><i class="cell" aria-hidden="true"></i>01</p>
+      <h2 class="section-title">Abstract</h2>
+    </header>
+    <div class="abstract">
+      <p>World-Action Models (WAMs) are a promising new paradigm of robot manipulation policies that jointly generate future video and actions. Successful manipulation requires both identifying where to interact and modeling how the robot and objects move. Yet standard adaptation methods, such as full fine-tuning and LoRA, do not explicitly select parameters aligned with these manipulation-specific capabilities. Motivated by this challenge, we discover two functionally specialized families of attention heads: <b class="c-nih">Next-Interaction Heads</b>, which localize upcoming grasp-and-release targets, and <b class="c-mot">Motion Heads</b>, which track movement across frames. Furthermore, we introduce <b>HeadLight</b>, a parameter-efficient refinement method that jointly adapts Next-Interaction Heads and Motion Heads.</p>
+      <p>On RoboTwin tasks unseen during fine-tuning, HeadLight achieves 62.28% success, compared with 57.89% for full fine-tuning and 58.66% for LoRA, while updating only 1.1% of parameters. Inference-time ablations further validate the functional importance of these heads: ablating Motion Heads reduces manipulation success from 57.89% to 0.94%, while ablating Next-Interaction Heads lowers it to 40.61%, both substantially more than ablating equally many random heads. Finally, we show that our approach is effective across multiple WAM architectures and real-robot manipulation settings.</p>
     </div>
   </div>
 </section>
@@ -327,7 +330,7 @@
         </tbody>
       </table>
     </div>
-    <p class="card-foot">Values are success rates (%). The size of each drop depends on how the model routes video information to actions. For example, Motion Heads matter most when actions depend on predicted future frames.</p>
+    <p class="card-foot center">Values are success rates (%). The size of each drop depends on how the model routes video information to actions. For example, Motion Heads matter most when actions depend on predicted future frames.</p>
   </div>
 </section>
 
