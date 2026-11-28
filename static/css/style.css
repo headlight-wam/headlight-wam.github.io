@@ -92,7 +92,7 @@ sup { font-size: .68em; line-height: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .beam { animation: none; } }
 
-.hero-inner { position: relative; max-width: 1000px; margin: 0 auto; padding: 0 24px; }
+.hero-inner { position: relative; max-width: 1048px; margin: 0 auto; padding: 0 24px; }
 .eyebrow {
   margin: 0 0 20px;
   font-size: .72rem;
@@ -146,16 +146,29 @@ sup { font-size: .68em; line-height: 0; }
 .authors a:hover { color: var(--link); border-bottom-color: currentColor; text-decoration: none; }
 .authors sup { color: var(--muted); }
 
-/* Affiliation logos (logo + university name lockups) */
+/* Affiliations: plain institution names, keyed to the author superscripts */
 .affiliations {
-  list-style: none; padding: 0; margin: 1.3rem auto 0;
-  display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
-  gap: 16px 36px;
-  font-size: .93rem; color: var(--muted);
+  list-style: none; padding: 0;
+  margin: .55rem auto 0;
+  font-size: .92rem; line-height: 1.75;
+  color: var(--ink-soft);
+  text-wrap: balance;                /* when the names wrap, split them evenly instead of leaving one behind */
 }
-.affiliations li { display: inline-flex; align-items: flex-start; gap: 5px; }
-.affiliations sup { font-size: .8rem; color: var(--muted); line-height: 1; }
-.affiliations img { height: var(--logo-h, 40px); width: auto; display: block; }
+.affiliations li { display: inline-block; white-space: nowrap; margin: 0 .6rem; }
+.affiliations sup { color: var(--muted); margin-right: 2px; }
+
+/* Institution lockups (seal + wordmark), one row under the affiliation text.
+   The three seal lockups share a 100-unit-tall viewBox, so one height keeps the seals the same size. */
+.logos {
+  --seal-h: clamp(50px, 5.4vw, 58px);                 /* eases down a little so the row still fits at 900-1100px */
+  list-style: none; padding: 0;
+  margin: 1.9rem auto 0;
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+  gap: 22px clamp(28px, 3.4vw, 40px);
+}
+.logos li { display: flex; }
+.logos img { height: var(--seal-h); width: auto; display: block; }
+.logos img.is-crest { height: calc(var(--seal-h) * 1.1); }   /* this file has built-in padding; 1.1x makes the crest itself as tall as the round seals */
 
 .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 30px; }
 .btn {
@@ -568,6 +581,8 @@ table.data.compact { max-width: 760px; border: 1px solid var(--line); border-rad
   .family-grid, .two-col, .steps, .vbar-panels { grid-template-columns: 1fr; }
   .nav-brand { display: none; }
   .topnav-inner { justify-content: center; }
+  /* four lockups no longer fit on one row: go straight to 2 x 2 (seals aligned per column) rather than 3 + 1 */
+  .logos { --seal-h: 58px; display: grid; grid-template-columns: repeat(2, max-content); justify-items: start; gap: 22px 36px; }
 }
 @media (max-width: 640px) {
   body { font-size: 16px; }
@@ -575,8 +590,9 @@ table.data.compact { max-width: 760px; border: 1px solid var(--line); border-rad
   .section { padding: 54px 0 60px; }
   .stat-num { font-size: 1.9rem; }
   .authors { gap: 0 .8rem; font-size: 1.08rem; line-height: 1.9; }
-  .affiliations { gap: 12px 22px; }
-  .affiliations img { height: calc(var(--logo-h, 40px) * .8); }
+  .affiliations { font-size: .9rem; line-height: 1.65; }
+  .affiliations li { display: block; margin: 0; }   /* one institution per line */
+  .logos { --seal-h: clamp(30px, calc(12.2vw - 11px), 50px); margin-top: 1.6rem; gap: 18px 22px; }   /* sized so the 2 x 2 grid fits inside the 24px gutters down to 320px */
   .figure { padding: 10px; }
   .task-picker { grid-template-columns: 1fr; }
   .task-group + .task-group { border-left: 0; border-top: 1px solid var(--line); }
