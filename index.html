@@ -13,11 +13,14 @@
   <meta property="og:image" content="static/images/figures/teaser.png">
   <meta name="twitter:card" content="summary_large_image">
 
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23131830'/%3E%3Cpath d='M26 22 L60 8 L60 56 L26 42 Z' fill='%23f5c242' opacity='.55'/%3E%3Ccircle cx='22' cy='32' r='12' fill='%23f5c242'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="static/images/logo/favicon.svg">
+  <link rel="apple-touch-icon" href="static/images/logo/apple-touch-icon.png">
+  <meta name="theme-color" content="#fcfaf8">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&family=Geist:wght@400..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,300..800;1,6..12,300..600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="static/images/logo/headlight-mark.webp" type="image/webp">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <link rel="stylesheet" href="static/css/style.css">
 </head>
@@ -25,9 +28,12 @@
 
 <!-- ============================== HERO ============================== -->
 <header class="hero" id="top">
-  <div class="beam" aria-hidden="true"></div>
   <div class="hero-inner">
-    <h1 class="wordmark"><span class="lamp" aria-hidden="true"></span>HeadLight</h1>
+    <!-- Lockup: the mark is an image; the name is live text styled to match the logo's lettering. -->
+    <h1 class="lockup">
+      <img class="lockup-mark" src="static/images/logo/headlight-mark.webp" alt="" width="778" height="492" fetchpriority="high">
+      <span class="wordmark">HeadLight</span>
+    </h1>
     <p class="subtitle">Targeted Adaptation of World-Action Models via Interaction and Motion Heads</p>
 
     <ul class="authors">
@@ -55,7 +61,7 @@
     </ul>
 
     <div class="buttons">
-      <a class="btn" href="HeadLight_arxiv.pdf" target="_blank" rel="noopener">
+      <a class="btn btn-primary" href="HeadLight_arxiv.pdf" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 2v6h6M9 13h6M9 17h6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
         Paper
       </a>
@@ -63,8 +69,8 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 L12 4 L20 20 M7.5 13h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         arXiv
       </a>
-      <!-- TODO: replace with the code repository URL once available -->
-      <a class="btn is-pending" href="#" aria-disabled="true" title="Coming soon">
+      <!-- TODO: add href="<code repository URL>" once available, then drop is-pending, aria-disabled and the "soon" badge -->
+      <a class="btn is-pending" role="link" aria-disabled="true" title="Coming soon">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z" fill="currentColor"/></svg>
         Code <span class="soon">soon</span>
       </a>
@@ -73,13 +79,26 @@
         BibTeX
       </a>
     </div>
+
+    <!-- The ground stroke from the logo, redrawn as a vector -->
+    <svg class="stroke" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="stroke-ink" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stop-color="#a8957f" stop-opacity="0"/>
+          <stop offset=".2" stop-color="#97836c" stop-opacity=".6"/>
+          <stop offset=".62" stop-color="#b3a28d" stop-opacity=".5"/>
+          <stop offset="1" stop-color="#b3a28d" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path fill="url(#stroke-ink)" d="M0 30C150 6 330 2 520 16S860 34 1000 18L1000 19C860 38 700 30 520 22S150 12 0 31Z"/>
+    </svg>
   </div>
 </header>
 
 <!-- ============================== NAV ============================== -->
 <nav class="topnav" aria-label="Sections">
   <div class="topnav-inner">
-    <a href="#top" class="nav-brand"><span class="lamp small" aria-hidden="true"></span>HeadLight</a>
+    <a href="#top" class="nav-brand"><i class="cell" aria-hidden="true"></i>HeadLight</a>
     <div class="nav-links">
       <a href="#overview">Overview</a>
       <a href="#heads">Two Head Families</a>
@@ -96,7 +115,8 @@
 <!-- ============================== TL;DR ============================== -->
 <section class="section" id="overview">
   <div class="container">
-    <p class="tldr"><strong>TL;DR</strong> Pretrained World-Action Models already contain a few attention heads that track <em class="c-nih">where to interact next</em> and others that track <em class="c-mot">how the robot and objects move</em>. HeadLight finds them and fine-tunes <em>only those heads</em>. It beats full fine-tuning and LoRA on unseen tasks while updating 1.1% of the parameters.</p>
+    <p class="eyebrow"><i class="cell" aria-hidden="true"></i>TL;DR</p>
+    <p class="tldr">Pretrained World-Action Models already contain a few attention heads that track <em class="c-nih">where to interact next</em> and others that track <em class="c-mot">how the robot and objects move</em>. HeadLight finds them and fine-tunes <em>only those heads</em>. It beats full fine-tuning and LoRA on unseen tasks while updating 1.1% of the parameters.</p>
 
     <div class="stats">
       <div class="stat">
@@ -122,23 +142,31 @@
     </div>
 
     <figure class="figure">
-      <img src="static/images/figures/teaser.png" alt="Figure 1: Manipulation needs to know where to interact next and how the robot and objects move. HeadLight finds Next-Interaction Heads and Motion Heads inside a World Action Model." loading="eager">
+      <img src="static/images/figures/teaser.png" width="1716" height="808" alt="Figure 1: Manipulation needs to know where to interact next and how the robot and objects move. HeadLight finds Next-Interaction Heads and Motion Heads inside a World Action Model." loading="eager">
       <figcaption><b>HeadLight looks inside a World-Action Model.</b> (a) Successful manipulation requires both localizing where to interact next and modeling how the robot and objects move. If either is missing, the task fails. (b) Inside pretrained WAMs we find <span class="c-nih">Next-Interaction Heads</span>, which localize upcoming grasp and release targets, and <span class="c-mot">Motion Heads</span>, whose cross-frame attention aligns with optical flow. HeadLight fine-tunes only these heads.</figcaption>
     </figure>
 
-    <h2 class="section-title">Abstract</h2>
-    <div class="abstract">
-      <p>World-Action Models (WAMs) are a promising new paradigm of robot manipulation policies that jointly generate future video and actions. Successful manipulation requires both identifying where to interact and modeling how the robot and objects move. Yet standard adaptation methods, such as full fine-tuning and LoRA, do not explicitly select parameters aligned with these manipulation-specific capabilities. Motivated by this challenge, we discover two functionally specialized families of attention heads: <b class="c-nih">Next-Interaction Heads</b>, which localize upcoming grasp-and-release targets, and <b class="c-mot">Motion Heads</b>, which track movement across frames. Furthermore, we introduce <b>HeadLight</b>, a parameter-efficient refinement method that jointly adapts Next-Interaction Heads and Motion Heads.</p>
-      <p>On RoboTwin tasks unseen during fine-tuning, HeadLight achieves 62.28% success, compared with 57.89% for full fine-tuning and 58.66% for LoRA, while updating only 1.1% of parameters. Inference-time ablations further validate the functional importance of these heads: ablating Motion Heads reduces manipulation success from 57.89% to 0.94%, while ablating Next-Interaction Heads lowers it to 40.61%, both substantially more than ablating equally many random heads. Finally, we show that our approach is effective across multiple WAM architectures and real-robot manipulation settings.</p>
+    <div class="abstract-block">
+      <div>
+        <p class="eyebrow"><i class="cell" aria-hidden="true"></i>01</p>
+        <h2 class="section-title">Abstract</h2>
+      </div>
+      <div class="abstract">
+        <p>World-Action Models (WAMs) are a promising new paradigm of robot manipulation policies that jointly generate future video and actions. Successful manipulation requires both identifying where to interact and modeling how the robot and objects move. Yet standard adaptation methods, such as full fine-tuning and LoRA, do not explicitly select parameters aligned with these manipulation-specific capabilities. Motivated by this challenge, we discover two functionally specialized families of attention heads: <b class="c-nih">Next-Interaction Heads</b>, which localize upcoming grasp-and-release targets, and <b class="c-mot">Motion Heads</b>, which track movement across frames. Furthermore, we introduce <b>HeadLight</b>, a parameter-efficient refinement method that jointly adapts Next-Interaction Heads and Motion Heads.</p>
+        <p>On RoboTwin tasks unseen during fine-tuning, HeadLight achieves 62.28% success, compared with 57.89% for full fine-tuning and 58.66% for LoRA, while updating only 1.1% of parameters. Inference-time ablations further validate the functional importance of these heads: ablating Motion Heads reduces manipulation success from 57.89% to 0.94%, while ablating Next-Interaction Heads lowers it to 40.61%, both substantially more than ablating equally many random heads. Finally, we show that our approach is effective across multiple WAM architectures and real-robot manipulation settings.</p>
+      </div>
     </div>
   </div>
 </section>
 
 <!-- ============================== HEAD FAMILIES ============================== -->
-<section class="section alt" id="heads">
+<section class="section" id="heads">
   <div class="container">
-    <h2 class="section-title">Two families of specialized heads</h2>
-    <p class="lead">Manipulation alternates between discrete contact events (grasp, release) and continuous motion. We score every one of the 720 video attention heads in a frozen WAM on both axes. A small, disjoint set of heads stands out on each.</p>
+    <header class="sec-head">
+      <p class="eyebrow"><i class="cell" aria-hidden="true"></i>02</p>
+      <h2 class="section-title">Two families of specialized heads</h2>
+      <p class="lead">Manipulation alternates between discrete contact events (grasp, release) and continuous motion. We score every one of the 720 video attention heads in a frozen WAM on both axes. A small, disjoint set of heads stands out on each.</p>
+    </header>
 
     <div class="family-grid">
       <article class="family nih">
@@ -147,7 +175,7 @@
           <h3>Next-Interaction Heads</h3>
           <p class="family-sub">Where to interact next</p>
         </header>
-        <img src="static/images/figures/nih_attention.png" alt="Attention map of Next-Interaction Head L10h23 focusing on the upcoming grasp target, next to an unselected head with diffuse attention." loading="lazy">
+        <img src="static/images/figures/nih_attention.png" width="820" height="358" alt="Attention map of Next-Interaction Head L10h23 focusing on the upcoming grasp target, next to an unselected head with diffuse attention." loading="lazy">
         <p>To find them, we mask the token covering the <em>upcoming</em> interaction target and measure how much each head's output changes. We compare that change against four control tokens: a random token, one equidistant from the gripper, the previous target, and the target after next. A head counts only if the true next target matters more than every control.</p>
         <div class="eq">$$S_N(\ell,h)=\min_{c}\,\log\frac{\mathbb{E}_f\!\left[\Delta_{\ell,h}(\mathcal{T})\right]}{\mathbb{E}_f\!\left[\Delta_{\ell,h}(\mathcal{C}_c)\right]}$$</div>
         <p class="note">The selected head locks onto the grasp target and ignores the distractor. A same-layer unselected head attends diffusely.</p>
@@ -159,7 +187,7 @@
           <h3>Motion Heads</h3>
           <p class="family-sub">How the robot and objects move</p>
         </header>
-        <img src="static/images/figures/motion_flow.png" alt="Optical flow compared with the attention-induced motion field of Motion Head L7h0, which matches it, and random head L7h20, which does not." loading="lazy">
+        <img src="static/images/figures/motion_flow.png" width="850" height="704" alt="Optical flow compared with the attention-induced motion field of Motion Head L7h0, which matches it, and random head L7h20, which does not." loading="lazy">
         <p>Each head's cross-frame attention defines a motion field: every patch points to where it attends in the previous frame. We score heads by how well that field agrees with optical flow, using cosine similarity.</p>
         <div class="eq">$$S_M(\ell,h)=\mathbb{E}_{f,p}\!\left[\cos\!\big(\hat{\mathbf{u}}^{f}_{\ell,h}(p),\,\mathbf{u}^{f}(p)\big)\right]$$</div>
         <p class="note">Motion Head L7h0 tracks the moving arm and gripper. Random head L7h20 gives disorganized offsets.</p>
@@ -173,13 +201,13 @@
       </div>
       <div class="tab-panel" role="tabpanel" id="tab-nih-ep" aria-labelledby="t-nih-ep">
         <figure class="figure flat">
-          <img src="static/images/figures/nih_episode.png" alt="Attention maps of a Next-Interaction Head across consecutive frames in Zero-WAM and LingBot-VA, moving from grasp target to release target." loading="lazy">
+          <img src="static/images/figures/nih_episode.png" width="1733" height="654" alt="Attention maps of a Next-Interaction Head across consecutive frames in Zero-WAM and LingBot-VA, moving from grasp target to release target." loading="lazy">
           <figcaption>The white square marks the upcoming interaction target. In Zero-WAM (L10h23), attention sits on the object to be grasped. Once the object is grasped, it shifts to the release location. LingBot-VA (L11h10) shows the same behavior.</figcaption>
         </figure>
       </div>
       <div class="tab-panel" role="tabpanel" id="tab-mot-tasks" aria-labelledby="t-mot-tasks" hidden>
         <figure class="figure flat">
-          <img src="static/images/figures/motion_tasks.png" alt="Optical flow, Motion Head L7h0 and random head L7h20 motion fields on four tasks across Zero-WAM and LingBot-VA." loading="lazy">
+          <img src="static/images/figures/motion_tasks.png" width="1733" height="570" alt="Optical flow, Motion Head L7h0 and random head L7h20 motion fields on four tasks across Zero-WAM and LingBot-VA." loading="lazy">
           <figcaption>L7h0 is a selected Motion Head in both models; L7h20 is not selected in either. The Motion Head follows the moving arm and manipulated objects in every example.</figcaption>
         </figure>
       </div>
@@ -190,11 +218,14 @@
 <!-- ============================== METHOD ============================== -->
 <section class="section" id="method">
   <div class="container">
-    <h2 class="section-title">Method</h2>
-    <p class="lead">HeadLight is a one-time head discovery step, a causal check, and a targeted fine-tune. Both pathways use a single forward pass. Updates are additive, so they merge into the base weights and inference cost stays the same.</p>
+    <header class="sec-head">
+      <p class="eyebrow"><i class="cell" aria-hidden="true"></i>03</p>
+      <h2 class="section-title">Method</h2>
+      <p class="lead">HeadLight is a one-time head discovery step, a causal check, and a targeted fine-tune. Both pathways use a single forward pass. Updates are additive, so they merge into the base weights and inference cost stays the same.</p>
+    </header>
 
     <figure class="figure">
-      <img src="static/images/figures/overview.png" alt="Overview of HeadLight: find the two head groups, verify model failures under ablation, and fine-tune only those heads." loading="lazy">
+      <img src="static/images/figures/overview.png" width="1883" height="1112" alt="Overview of HeadLight: find the two head groups, verify model failures under ablation, and fine-tune only those heads." loading="lazy">
     </figure>
 
     <ol class="steps">
@@ -218,10 +249,13 @@
 </section>
 
 <!-- ============================== RESULTS ============================== -->
-<section class="section alt" id="results">
+<section class="section" id="results">
   <div class="container">
-    <h2 class="section-title">Generalization to unseen tasks</h2>
-    <p class="lead">Every method is adapted on 43 seen RoboTwin 2.0 tasks and evaluated on 6 unseen tasks (100 trials × 3 seeds each). LoRA's rank is chosen to match HeadLight's parameter budget (113.5M vs. 113.3M).</p>
+    <header class="sec-head">
+      <p class="eyebrow"><i class="cell" aria-hidden="true"></i>04</p>
+      <h2 class="section-title">Generalization to unseen tasks</h2>
+      <p class="lead">Every method is adapted on 43 seen RoboTwin 2.0 tasks and evaluated on 6 unseen tasks (100 trials × 3 seeds each). LoRA's rank is chosen to match HeadLight's parameter budget (113.5M vs. 113.3M).</p>
+    </header>
 
     <div class="card">
       <div class="card-head">
@@ -269,10 +303,10 @@
         <button role="tab" aria-selected="false" aria-controls="tab-sim-bread" id="t-sim-bread" tabindex="-1">Place bread in basket</button>
       </div>
       <div class="tab-panel" role="tabpanel" id="tab-sim-obj" aria-labelledby="t-sim-obj">
-        <figure class="figure flat"><img src="static/images/figures/sim_place_object.png" alt="Full FT closes on the object but fails to lift it; HeadLight grasps and places it on the scale." loading="lazy"></figure>
+        <figure class="figure flat"><img src="static/images/figures/sim_place_object.png" width="1695" height="412" alt="Full FT closes on the object but fails to lift it; HeadLight grasps and places it on the scale." loading="lazy"></figure>
       </div>
       <div class="tab-panel" role="tabpanel" id="tab-sim-bread" aria-labelledby="t-sim-bread" hidden>
-        <figure class="figure flat"><img src="static/images/figures/sim_place_bread.png" alt="Full FT fails to lift the bread; HeadLight places it in the basket." loading="lazy"></figure>
+        <figure class="figure flat"><img src="static/images/figures/sim_place_bread.png" width="1695" height="412" alt="Full FT fails to lift the bread; HeadLight places it in the basket." loading="lazy"></figure>
       </div>
       <p class="caption-out">Executed head-camera frames at matching action steps on identical unseen scenes (Zero-WAM). Full FT closes its gripper on or beside the object but fails to lift it. HeadLight grasps, carries, and places the object.</p>
     </div>
@@ -300,11 +334,14 @@
 <!-- ============================== REAL ROBOT ============================== -->
 <section class="section" id="real">
   <div class="container">
-    <h2 class="section-title">Real-robot manipulation</h2>
-    <p class="lead">This uses a Franka Panda with a third-person ZED 2i and a wrist-mounted ZED Mini. Policies are adapted on four seen tasks (100 teleoperated demos each). They are tested on those four tasks and on four unseen tasks that recombine the same objects into new goals. Each task gets 20 rollouts.</p>
+    <header class="sec-head">
+      <p class="eyebrow"><i class="cell" aria-hidden="true"></i>05</p>
+      <h2 class="section-title">Real-robot manipulation</h2>
+      <p class="lead">This uses a Franka Panda with a third-person ZED 2i and a wrist-mounted ZED Mini. Policies are adapted on four seen tasks (100 teleoperated demos each). They are tested on those four tasks and on four unseen tasks that recombine the same objects into new goals. Each task gets 20 rollouts.</p>
+    </header>
 
     <figure class="figure">
-      <img src="static/images/figures/real_setup.png" alt="Real-robot workspace with a Franka Panda, and the four seen and four unseen tasks." loading="lazy">
+      <img src="static/images/figures/real_setup.png" width="1308" height="525" alt="Real-robot workspace with a Franka Panda, and the four seen and four unseen tasks." loading="lazy">
     </figure>
 
     <div class="card">
@@ -342,9 +379,12 @@
 </section>
 
 <!-- ============================== BIBTEX ============================== -->
-<section class="section alt" id="bibtex">
+<section class="section" id="bibtex">
   <div class="container">
-    <h2 class="section-title">BibTeX</h2>
+    <header class="sec-head">
+      <p class="eyebrow"><i class="cell" aria-hidden="true"></i>06</p>
+      <h2 class="section-title">BibTeX</h2>
+    </header>
     <div class="bib">
       <button class="copy" type="button" data-copy="#bib-code">Copy</button>
 <pre><code id="bib-code">@article{zhu2026headlight,
@@ -362,7 +402,11 @@
 
 <footer class="footer">
   <div class="container">
-    <p>HeadLight · UC Berkeley · University of Toronto · USC · MIT</p>
+    <a class="footer-brand" href="#top" aria-label="HeadLight, back to top">
+      <img src="static/images/logo/headlight-mark.webp" alt="" width="778" height="492" loading="lazy">
+      <span class="wordmark" aria-hidden="true">HeadLight</span>
+    </a>
+    <p>UC Berkeley · University of Toronto · USC · MIT</p>
     <p class="muted">Page layout inspired by academic project pages such as <a href="https://bridgevla-plus.github.io/" target="_blank" rel="noopener">BridgeVLA++</a>.</p>
   </div>
 </footer>

@@ -5,7 +5,7 @@
 
   const C = {
     base: "var(--c-base)", ft: "var(--c-ft)", lora: "var(--c-lora)", hl: "var(--c-hl)",
-    rand: "var(--c-rand)", nih: "var(--nih)", mot: "var(--mot)", ink: "#4b5165",
+    rand: "var(--c-rand)", nih: "var(--nih)", mot: "var(--mot)", ink: "var(--c-ref)",
   };
 
   /* ------------------------------------------------------------------ data */
@@ -125,7 +125,7 @@
         <div class="hbar${r.hl ? " is-hl" : ""}${r.divider ? " divider" : ""}">
           <div class="hbar-label">${r.name}${r.sub ? `<small>${r.sub}</small>` : ""}</div>
           <div class="hbar-track" tabindex="0" data-tip="${tip.replace(/"/g, "&quot;")}" aria-label="${r.name}: ${f2(r.v)} percent">
-            <div class="hbar-fill" style="--fill:${r.fill}" data-w="${pct}%"></div>
+            <div class="hbar-fill${r.fill === C.hl ? " lit" : ""}" style="--fill:${r.fill}" data-w="${pct}%"></div>
             ${r.sd ? `<div class="hbar-err" style="left:${lo}%;width:${hi - lo}%"></div>` : ""}
             <div class="hbar-val" style="left:0" data-left="calc(${hi}% + 8px)">${fmt(r.v)}</div>
           </div>
@@ -186,7 +186,7 @@
                 ${["ft", "lora", "hl"].map((m) => {
                   const v = REAL_AVG[split][bb][m];
                   const tip = `<b>${METHOD_LABEL[m]}</b> · ${SIM[bb].label}<br>${f2(v)}% avg. success (${split})`;
-                  return `<div class="vbar" tabindex="0" style="--fill:${C[m]}" data-h="${v}%" data-tip="${tip.replace(/"/g, "&quot;")}" aria-label="${METHOD_LABEL[m]}, ${SIM[bb].label}, ${split}: ${v} percent"><span>${fmt(v)}</span></div>`;
+                  return `<div class="vbar${m === "hl" ? " lit" : ""}" tabindex="0" style="--fill:${C[m]}" data-h="${v}%" data-tip="${tip.replace(/"/g, "&quot;")}" aria-label="${METHOD_LABEL[m]}, ${SIM[bb].label}, ${split}: ${v} percent"><span>${fmt(v)}</span></div>`;
                 }).join("")}
               </div>`).join("")}
           </div>
@@ -305,13 +305,51 @@
   const links = $$(".nav-links a");
   const sections = links.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
   if ("IntersectionObserver" in window) {
+    const bar = $(".nav-links");
     const io = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
         if (!en.isIntersecting) return;
-        links.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + en.target.id));
+        links.forEach((a) => {
+          const on = a.getAttribute("href") === "#" + en.target.id;
+          a.classList.toggle("active", on);
+          // On narrow screens the link row scrolls sideways: keep the current link in view.
+          if (on && bar.scrollWidth > bar.clientWidth) {
+            const r = a.getBoundingClientRect(), b = bar.getBoundingClientRect();
+            bar.scrollTo({ left: bar.scrollLeft + r.left - b.left - (b.width - r.width) / 2, behavior: "smooth" });
+          }
+        });
       });
     }, { rootMargin: "-45% 0px -50% 0px" });
-    sections.forEach((s) => io.observe(s));
+    // The hero is observed too: it matches no link, so scrolling back up clears the marker.
+    sections.concat($("#top") || []).forEach((s) => io.observe(s));
+  }
+
+  /* ---------------------------------------------------------- scroll entry */
+  // Blocks below the fold fade up once as they scroll into view. Without
+  // IntersectionObserver they just show; reduced motion is handled in the CSS.
+  function scrollEntry() {
+    if (!("IntersectionObserver" in window)) return;
+    const blocks = $$(".eyebrow, .tldr, .stat, .figure:not(.flat), .sec-head > *, .abstract-block > *, " +
+      ".family, .tabs, .steps li, .card, .sub-title, .lead.small, .table-wrap, .browser, .bib, .footer .container")
+      .filter((el) => !el.closest(".hero") && !el.parentElement.closest(".card, .tabs, .browser, .family, .sec-head > *, .abstract-block > *"));
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        en.target.classList.add("in");
+        io.unobserve(en.target);
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
+    const vh = window.innerHeight;
+    let prevTop = null, col = 0;
+    blocks.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.top < vh * 0.92 && r.bottom > 0) return;       // already on screen at load: leave it alone
+      col = prevTop !== null && Math.abs(r.top - prevTop) < 4 ? col + 1 : 0;   // side-by-side blocks cascade
+      prevTop = r.top;
+      if (col) el.style.setProperty("--rv-delay", Math.min(col, 4) * 90 + "ms");
+      el.classList.add("rv");
+      io.observe(el);
+    });
   }
 
   /* ---------------------------------------------------------------- init */
@@ -320,6 +358,7 @@
   hbars($("#pathway-chart"), PATHWAYS, 70);
   renderReal();
   renderBrowser();
+  scrollEntry();
 
   if (window.renderMathInElement) {
     renderMathInElement(document.body, {

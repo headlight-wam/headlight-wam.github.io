@@ -22,8 +22,9 @@ python -m http.server 8000
 
 ```
 index.html               page content
-static/css/style.css     styles
+static/css/style.css     styles (colour tokens at the top of the file)
 static/js/main.js        charts, tabs, rollout browser (all numbers from the paper's tables)
+static/images/logo/      the lamp mark (transparent WebP), favicon, touch icon
 static/images/figures/   figures cropped from the paper
 static/images/rollouts/  real-robot keyframes (Fig. 15), one folder per task
 .nojekyll                serve files as-is (skip Jekyll processing)
@@ -31,5 +32,7 @@ static/images/rollouts/  real-robot keyframes (Fig. 15), one folder per task
 
 ### To update
 
-- **Code link:** search `index.html` for `TODO`. Replace `href="#"` with the URL and remove the `is-pending` class and the `<span class="soon">` badge.
+- **Code link:** search `index.html` for `TODO`. Add `href="<URL>"` to that link, then remove the `is-pending` class, `role` / `aria-disabled`, and the `<span class="soon">` badge.
+- **Logo:** the mark in the hero and footer is an image (`static/images/logo/headlight-mark.webp`). The name next to it is live text (`.wordmark` in `style.css`), set in Nunito Sans italic with an ink-wash fill to match the logo's lettering, so the spelling can be edited in `index.html`.
+- **Figures:** each figure `<img>` carries its pixel `width` / `height` so the page does not jump while images load. Update them if a figure is replaced with one of a different size.
 - **Author homepages:** wrap each name in the `.authors` list with `<a href="...">`.
