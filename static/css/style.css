@@ -93,14 +93,6 @@ sup { font-size: .68em; line-height: 0; }
 @media (prefers-reduced-motion: reduce) { .beam { animation: none; } }
 
 .hero-inner { position: relative; max-width: 1048px; margin: 0 auto; padding: 0 24px; }
-.eyebrow {
-  margin: 0 0 20px;
-  font-size: .72rem;
-  font-weight: 600;
-  letter-spacing: .13em;
-  text-transform: uppercase;
-  color: var(--gold-ink);
-}
 .wordmark {
   margin: 0;
   font-family: var(--serif);
