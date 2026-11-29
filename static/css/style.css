@@ -393,17 +393,12 @@ sup { font-size: .68em; line-height: 0; }
 
 /* Abstract: one continuous text set in two balanced columns under the title. The second
    paragraph is marked by an indent instead of a gap, so the columns come out the same height. */
-.abstract {
-  columns: 2 23em;
-  column-gap: clamp(36px, 5.2vw, 68px);
-  column-rule: 1px solid var(--line);
-}
 .abstract p {
   margin: 0;
-  color: var(--ink-2); font-size: 1.04rem; line-height: 1.75;
-  orphans: 2; widows: 2;
+  color: var(--ink-2); font-size: 1.06rem; line-height: 1.78;
+  text-align: justify; text-wrap: pretty;
 }
-.abstract p + p { text-indent: 1.7em; }
+.abstract p + p { margin-top: 1.05em; }
 
 /* ============================== HEAD FAMILIES ============================== */
 .family-grid {
@@ -755,7 +750,7 @@ table.data.compact { border-top: 1px solid var(--line-strong); border-bottom: 1p
   .stats { grid-template-columns: repeat(2, 1fr); }
   .stat-num { font-size: clamp(2rem, 6.4vw, 2.75rem); }
   .family-grid, .two-col, .vbar-panels { grid-template-columns: 1fr; }
-  .abstract p + p { text-indent: 0; margin-top: 1em; }   /* single column here: an ordinary paragraph gap */
+  .abstract p { text-align: left; }   /* narrow lines: justified text opens wide word gaps */
   .family-grid { gap: 56px 0; }
   .family-grid::before { display: none; }
   .family + .family { padding-top: 52px; border-top: 1px solid var(--line); }
