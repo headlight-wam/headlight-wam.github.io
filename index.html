@@ -289,7 +289,17 @@
       <p class="card-foot">The two sets are disjoint among all 720 video heads. Removing the 48 Motion Heads drops success to near zero.</p>
     </div>
 
+    <h3 class="sub-title">One scene, each head group removed</h3>
+    <p class="lead small">An unseen scene that the policy solves, run again with heads removed. Only the removed heads differ: the 24 <span class="c-nih">Next-Interaction Heads</span>, the 48 <span class="c-mot">Motion Heads</span>, or the same number of random heads.</p>
     <figure class="clipset" data-clipset="abl-scene">
+      <div class="clip"><video muted loop playsinline preload="none"></video></div>
+      <div class="chips clip-chips" role="group" aria-label="Scene"></div>
+      <figcaption class="clip-note"></figcaption>
+    </figure>
+
+    <h3 class="sub-title">What the model predicts without Motion Heads</h3>
+    <p class="lead small"><span class="c-mot">Motion Heads</span> track how the robot and objects move across frames, so removing them breaks the predicted video. Top: what the robot does. Bottom: the frames the model predicts. Shown with no heads removed, with the 48 Motion Heads removed, and with 48 random heads removed.</p>
+    <figure class="clipset" data-clipset="abl-pred">
       <div class="clip"><video muted loop playsinline preload="none"></video></div>
       <div class="chips clip-chips" role="group" aria-label="Scene"></div>
       <figcaption class="clip-note"></figcaption>

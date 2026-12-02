@@ -127,19 +127,22 @@
     "abl-scene": [
       vid("ablation", "same_scene_cup_100067", "Place empty cup", 1600, 828, {
         col: ["same_scene_cup_100067_col", 1040, 808],
-        note: "One unseen scene that the policy solves, run again with heads removed. Only the removed heads differ. With random heads removed the cup still lands on the coaster, with 48 removed on a second grasp. Without the <span class=\"c-nih\">Next-Interaction Heads</span> the gripper tips the cup over and goes to the coaster empty. Without the <span class=\"c-mot\">Motion Heads</span> the gripper comes down beside the cup and leaves without it.",
+        note: "With random heads removed the cup still lands on the coaster (with 48 removed, on a second grasp). Without the <span class=\"c-nih\">Next-Interaction Heads</span> the gripper tips the cup over and goes to the coaster empty. Without the <span class=\"c-mot\">Motion Heads</span> the gripper comes down beside the cup and leaves without it.",
         alt: "Rollouts on one scene: with no heads or with 24 or 48 random heads removed the cup is placed; with the 24 Next-Interaction Heads or the 48 Motion Heads removed the rollout fails." }),
       vid("ablation", "same_scene_stapler_100020", "Move stapler to pad", 1600, 828, {
         col: ["same_scene_stapler_100020_col", 1040, 808],
-        note: "One unseen scene that the policy solves, run again with heads removed. Only the removed heads differ. With random heads removed, the stapler goes onto the pad. Without the <span class=\"c-nih\">Next-Interaction Heads</span> the gripper closes on the end of the stapler, lifts away without it, and goes to the pad empty. Without the <span class=\"c-mot\">Motion Heads</span> the arm bumps the stapler and leaves.",
+        note: "With random heads removed, the stapler goes onto the pad. Without the <span class=\"c-nih\">Next-Interaction Heads</span> the gripper closes on the end of the stapler, lifts away without it, and goes to the pad empty. Without the <span class=\"c-mot\">Motion Heads</span> the arm bumps the stapler and leaves.",
         alt: "Rollouts on one scene: with no heads or with 24 or 48 random heads removed the stapler is moved; with the 24 Next-Interaction Heads or the 48 Motion Heads removed the rollout fails." }),
-      vid("ablation", "exec_vs_pred_seal_100154", "Predicted frames: stamp seal", 1600, 828, {
+    ],
+    // Executed vs. predicted frames with Motion Heads removed (same model and tasks)
+    "abl-pred": [
+      vid("ablation", "exec_vs_pred_seal_100154", "Stamp seal", 1600, 828, {
         col: ["exec_vs_pred_seal_100154_col", 1040, 808],
-        note: "Top: what the robot does. Bottom: the frames the model predicts. With 48 random heads removed, the prediction tracks the grasp. Without the 48 <span class=\"c-mot\">Motion Heads</span> the prediction turns into a dark blob sweeping across the table, and the real arm never touches the seal.",
+        note: "With 48 random heads removed, the prediction tracks the grasp. Without the 48 <span class=\"c-mot\">Motion Heads</span> the prediction turns into a dark blob sweeping across the table, and the real arm never touches the seal.",
         alt: "Executed and predicted frames with no heads removed, with the 48 Motion Heads removed, and with 48 random heads removed; without the Motion Heads the prediction degrades and the rollout fails." }),
-      vid("ablation", "exec_vs_pred_cup_100107", "Predicted frames: place empty cup", 1600, 828, {
+      vid("ablation", "exec_vs_pred_cup_100107", "Place empty cup", 1600, 828, {
         col: ["exec_vs_pred_cup_100107_col", 1040, 808],
-        note: "Top: what the robot does. Bottom: the frames the model predicts. With 48 random heads removed, the prediction tracks the grasp. Without the 48 <span class=\"c-mot\">Motion Heads</span> the predicted arm and cup smear into a streak, and the real arm passes over the cup without grasping it.",
+        note: "With 48 random heads removed, the prediction tracks the grasp. Without the 48 <span class=\"c-mot\">Motion Heads</span> the predicted arm and cup smear into a streak, and the real arm passes over the cup without grasping it.",
         alt: "Executed and predicted frames with no heads removed, with the 48 Motion Heads removed, and with 48 random heads removed; without the Motion Heads the prediction degrades and the rollout fails." }),
     ],
     // Same seed, Zero-WAM after Full FT vs. after HeadLight (main evaluation recordings)
