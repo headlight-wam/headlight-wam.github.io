@@ -123,6 +123,12 @@
       <p class="tldr">Pretrained World-Action Models already contain a few attention heads that track <em class="c-nih">where to interact next</em> and others that track <em class="c-mot">how the robot and objects move</em>. HeadLight finds them and fine-tunes <em>only those heads</em>. It beats full fine-tuning and LoRA on unseen tasks while updating 1.1% of the parameters.</p>
     </div>
 
+    <figure class="clipset clip-hero" data-clipset="duo">
+      <div class="clip"><video muted loop playsinline preload="none"></video></div>
+      <div class="chips clip-chips" role="group" aria-label="Episode"></div>
+      <figcaption class="clip-note">One Zero-WAM episode, slowed down, seen by one head of each family. Left: attention of a <span class="c-nih">Next-Interaction Head</span>, with the upcoming target marked. Right: the motion field of a <span class="c-mot">Motion Head</span>, one arrow per video token.</figcaption>
+    </figure>
+
     <div class="stats">
       <div class="stat">
         <div class="stat-num">62.3<span>%</span></div>
@@ -178,10 +184,12 @@
           <h3>Next-Interaction Heads</h3>
           <p class="family-sub">Where to interact next</p>
         </header>
-        <img src="static/images/figures/nih_attention.png" width="820" height="358" alt="Attention map of Next-Interaction Head L10h23 focusing on the upcoming grasp target, next to an unselected head with diffuse attention." loading="lazy">
+        <figure class="clip">
+          <video muted loop playsinline preload="none" width="1040" height="388" poster="static/videos/heads/ni_col_move_stapler_pad.jpg" data-src="static/videos/heads/ni_col_move_stapler_pad.mp4" aria-label="Attention of Next-Interaction Head L10h23 sits on the stapler, then moves to the mat once the stapler is grasped. Unselected head L10h12 attends diffusely."></video>
+        </figure>
         <p>To find them, we mask the token covering the <em>upcoming</em> interaction target and measure how much each head's output changes. We compare that change against four control tokens: a random token, one equidistant from the gripper, the previous target, and the target after next. A head counts only if the true next target matters more than every control.</p>
         <div class="eq">$$S_N(\ell,h)=\min_{c}\,\log\frac{\mathbb{E}_f\!\left[\Delta_{\ell,h}(\mathcal{T})\right]}{\mathbb{E}_f\!\left[\Delta_{\ell,h}(\mathcal{C}_c)\right]}$$</div>
-        <p class="note">The selected head locks onto the grasp target and ignores the distractor. A same-layer unselected head attends diffusely.</p>
+        <p class="note">Selected head L10h23 (left) locks onto the stapler, then onto the mat once the stapler is grasped. Same-layer unselected head L10h12 (right) attends diffusely. The white square marks the upcoming target.</p>
       </article>
 
       <article class="family mot">
@@ -190,10 +198,12 @@
           <h3>Motion Heads</h3>
           <p class="family-sub">How the robot and objects move</p>
         </header>
-        <img src="static/images/figures/motion_flow.png" width="850" height="704" alt="Optical flow compared with the attention-induced motion field of Motion Head L7h0, which matches it, and random head L7h20, which does not." loading="lazy">
+        <figure class="clip">
+          <video muted loop playsinline preload="none" width="1040" height="784" poster="static/videos/heads/motion_col_stack_blocks_two.jpg" data-src="static/videos/heads/motion_col_stack_blocks_two.mp4" aria-label="Optical flow next to the attention-induced motion field of Motion Head L7h0, which follows it, and of random head L7h20, which does not."></video>
+        </figure>
         <p>Each head's cross-frame attention defines a motion field: every patch points to where it attends in the previous frame. We score heads by how well that field agrees with optical flow, using cosine similarity.</p>
         <div class="eq">$$S_M(\ell,h)=\mathbb{E}_{f,p}\!\left[\cos\!\big(\hat{\mathbf{u}}^{f}_{\ell,h}(p),\,\mathbf{u}^{f}(p)\big)\right]$$</div>
-        <p class="note">Motion Head L7h0 tracks the moving arm and gripper. Random head L7h20 gives disorganized offsets.</p>
+        <p class="note">Motion Head L7h0 tracks the moving arm and gripper. Random head L7h20 gives disorganized offsets. Arrows are drawn from the attended location to the patch, so they point along the motion. 0.6× speed.</p>
       </article>
     </div>
 
@@ -203,16 +213,32 @@
         <button role="tab" aria-selected="false" aria-controls="tab-mot-tasks" id="t-mot-tasks" tabindex="-1">Motion Heads on more tasks</button>
       </div>
       <div class="tab-panel" role="tabpanel" id="tab-nih-ep" aria-labelledby="t-nih-ep">
-        <figure class="figure flat">
-          <img src="static/images/figures/nih_episode.png" width="1733" height="654" alt="Attention maps of a Next-Interaction Head across consecutive frames in Zero-WAM and LingBot-VA, moving from grasp target to release target." loading="lazy">
-          <figcaption>The white square marks the upcoming interaction target. In Zero-WAM (L10h23), attention sits on the object to be grasped. Once the object is grasped, it shifts to the release location. LingBot-VA (L11h10) shows the same behavior.</figcaption>
+        <figure class="clipset" data-clipset="nih-stage">
+          <div class="clip"><video muted loop playsinline preload="none"></video></div>
+          <div class="chips clip-chips" role="group" aria-label="Episode"></div>
+          <figcaption class="clip-note">Zero-WAM on RoboTwin episodes, slowed down. Left: Next-Interaction Head L10h23. Right: unselected head L10h12 from the same layer. The white square marks the upcoming interaction target, and the strip below tracks the share of attention on it.</figcaption>
         </figure>
+        <details class="stills">
+          <summary>Paper figure</summary>
+          <figure class="figure flat">
+            <img src="static/images/figures/nih_episode.png" width="1733" height="654" alt="Attention maps of a Next-Interaction Head across consecutive frames in Zero-WAM and LingBot-VA, moving from grasp target to release target." loading="lazy">
+            <figcaption>The white square marks the upcoming interaction target. In Zero-WAM (L10h23), attention sits on the object to be grasped. Once the object is grasped, it shifts to the release location. LingBot-VA (L11h10) shows the same behavior.</figcaption>
+          </figure>
+        </details>
       </div>
       <div class="tab-panel" role="tabpanel" id="tab-mot-tasks" aria-labelledby="t-mot-tasks" hidden>
-        <figure class="figure flat">
-          <img src="static/images/figures/motion_tasks.png" width="1733" height="570" alt="Optical flow, Motion Head L7h0 and random head L7h20 motion fields on four tasks across Zero-WAM and LingBot-VA." loading="lazy">
-          <figcaption>L7h0 is a selected Motion Head in both models; L7h20 is not selected in either. The Motion Head follows the moving arm and manipulated objects in every example.</figcaption>
+        <figure class="clipset" data-clipset="mot-stage">
+          <div class="clip"><video muted loop playsinline preload="none"></video></div>
+          <div class="chips clip-chips" role="group" aria-label="Episode"></div>
+          <figcaption class="clip-note">Zero-WAM on RoboTwin episodes, slowed down. Motion Head L7h0, optical flow, and random head L7h20 from the same layer, one arrow per video token. Arrows are drawn from the attended location in the previous frame to the patch, so they point along the motion.</figcaption>
         </figure>
+        <details class="stills">
+          <summary>Paper figure</summary>
+          <figure class="figure flat">
+            <img src="static/images/figures/motion_tasks.png" width="1733" height="570" alt="Optical flow, Motion Head L7h0 and random head L7h20 motion fields on four tasks across Zero-WAM and LingBot-VA." loading="lazy">
+            <figcaption>L7h0 is a selected Motion Head in both models; L7h20 is not selected in either. The Motion Head follows the moving arm and manipulated objects in every example.</figcaption>
+          </figure>
+        </details>
       </div>
     </div>
   </div>
@@ -260,6 +286,13 @@
       <p class="lead">Every method is adapted on 43 seen RoboTwin 2.0 tasks and evaluated on 6 unseen tasks (100 trials × 3 seeds each). LoRA's rank is chosen to match HeadLight's parameter budget (113.5M vs. 113.3M).</p>
     </header>
 
+    <figure class="clip-figure">
+      <div class="clip">
+        <video muted loop playsinline preload="none" width="1036" height="536" poster="static/videos/sim/sim_headlight_6tasks.jpg" data-src="static/videos/sim/sim_headlight_6tasks.mp4" aria-label="Zero-WAM with HeadLight completing the six unseen RoboTwin tasks."></video>
+      </div>
+      <figcaption class="clip-note">The six unseen tasks, completed by Zero-WAM with HeadLight (executed head-camera view).</figcaption>
+    </figure>
+
     <div class="card">
       <div class="card-head">
         <h3>Average success on unseen tasks</h3>
@@ -299,20 +332,30 @@
       </div>
     </div>
 
+    <h3 class="sub-title">What removing the heads looks like</h3>
+    <figure class="clipset" data-clipset="abl-scene">
+      <div class="clip"><video muted loop playsinline preload="none"></video></div>
+      <div class="chips clip-chips" role="group" aria-label="Scene"></div>
+      <figcaption class="clip-note"></figcaption>
+    </figure>
+    <figure class="clipset" data-clipset="abl-wall">
+      <div class="clip"><video muted loop playsinline preload="none"></video></div>
+      <div class="chips clip-chips" role="group" aria-label="Head set"></div>
+      <figcaption class="clip-note"></figcaption>
+    </figure>
+
     <h3 class="sub-title">Same scene, different outcome</h3>
-    <div class="tabs" data-tabs>
-      <div class="tab-list" role="tablist" aria-label="Simulation rollouts">
-        <button role="tab" aria-selected="true" aria-controls="tab-sim-obj" id="t-sim-obj">Place object on scale</button>
-        <button role="tab" aria-selected="false" aria-controls="tab-sim-bread" id="t-sim-bread" tabindex="-1">Place bread in basket</button>
-      </div>
-      <div class="tab-panel" role="tabpanel" id="tab-sim-obj" aria-labelledby="t-sim-obj">
-        <figure class="figure flat"><img src="static/images/figures/sim_place_object.png" width="1695" height="412" alt="Full FT closes on the object but fails to lift it; HeadLight grasps and places it on the scale." loading="lazy"></figure>
-      </div>
-      <div class="tab-panel" role="tabpanel" id="tab-sim-bread" aria-labelledby="t-sim-bread" hidden>
-        <figure class="figure flat"><img src="static/images/figures/sim_place_bread.png" width="1695" height="412" alt="Full FT fails to lift the bread; HeadLight places it in the basket." loading="lazy"></figure>
-      </div>
+    <figure class="clipset" data-clipset="sim-pair">
+      <div class="clip"><video muted loop playsinline preload="none"></video></div>
+      <div class="chips clip-chips" role="group" aria-label="Task"></div>
+      <figcaption class="clip-note">One unseen scene, run by Zero-WAM after Full FT (top) and after HeadLight (bottom), at matching action steps: head camera, the frame the model predicted, and wrist camera.</figcaption>
+    </figure>
+    <details class="stills">
+      <summary>Paper figures</summary>
+      <figure class="figure flat"><img src="static/images/figures/sim_place_object.png" width="1695" height="412" alt="Full FT closes on the object but fails to lift it; HeadLight grasps and places it on the scale." loading="lazy"></figure>
+      <figure class="figure flat"><img src="static/images/figures/sim_place_bread.png" width="1695" height="412" alt="Full FT fails to lift the bread; HeadLight places it in the basket." loading="lazy"></figure>
       <p class="caption-out">Executed head-camera frames at matching action steps on identical unseen scenes (Zero-WAM). Full FT closes its gripper on or beside the object but fails to lift it. HeadLight grasps, carries, and places the object.</p>
-    </div>
+    </details>
 
     <h3 class="sub-title">The heads exist in other WAMs too</h3>
     <p class="lead small">We rediscover both head families on four more public WAM checkpoints, without fine-tuning, and remove them at inference. Each removal is compared with removing the same number of random video heads.</p>
@@ -373,8 +416,8 @@
       </div>
       <div class="browser-body">
         <p class="instruction" id="rb-instruction"></p>
-        <div class="frames" id="rb-frames"></div>
-        <div class="frame-axis" aria-hidden="true"><span>start</span><span>time →</span><span>end</span></div>
+        <figure class="clip" id="rb-clip"><video muted loop playsinline preload="none" width="1280" height="480"></video></figure>
+        <p class="clip-note rb-note">One successful Zero-WAM rollout at 2× speed, with the pauses for model inference cut: third-person camera, wrist camera, and the frame the model predicted. The label in the corner names the method that produced the clip.</p>
         <div class="counts" id="rb-counts"></div>
       </div>
     </div>

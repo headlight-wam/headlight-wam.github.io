@@ -88,6 +88,95 @@
       zero: [9, 12, 14], lingbot: [10, 13, 13] },
   ];
 
+  // Video loops (static/videos). Each set is one stage with a chip per clip.
+  // `col: [file, w, h]` names a two-column cut of the same clip with larger labels, used on narrow screens.
+  const vid = (dir, file, name, w, h, more) => {
+    const at = (f, fw, fh) => ({ src: `static/videos/${dir}/${f}.mp4`, poster: `static/videos/${dir}/${f}.jpg`, w: fw, h: fh });
+    const it = Object.assign({ name }, at(file, w, h), more);
+    if (it.col) it.col = at(...it.col);
+    return it;
+  };
+  const SIM_PAIR = "Top: Zero-WAM after Full FT. Bottom: after HeadLight. Same unseen scene, matching action steps.";
+  const CLIPS = {
+    "duo": [
+      vid("heads", "duo_move_stapler_pad", "Move stapler to pad", 1600, 596, { col: ["duo_col_move_stapler_pad", 1040, 388],
+        alt: "One episode in two panels: a Next-Interaction Head's attention sits on the stapler, then on the mat once the stapler is grasped; a Motion Head's arrows follow the moving arm." }),
+      vid("heads", "duo_place_object_scale", "Place object on scale", 1600, 596, { col: ["duo_col_place_object_scale", 1040, 388],
+        alt: "One episode in two panels: a Next-Interaction Head's attention sits on the object, then on the scale; a Motion Head's arrows follow the moving arm." }),
+    ],
+    "nih-stage": [
+      vid("heads", "ni_pair_place_object_stand", "Place object on stand", 1600, 668,
+        { col: ["ni_col_place_object_stand", 1040, 388], alt: "Attention of Next-Interaction Head L10h23 stays on the object until it is grasped, then moves to the stand; unselected head L10h12 is diffuse throughout." }),
+      vid("heads", "ni_pair_place_object_scale", "Place object on scale", 1600, 668,
+        { col: ["ni_col_place_object_scale", 1040, 388], alt: "Attention of Next-Interaction Head L10h23 stays on the red object, then moves to the scale after the grasp; unselected head L10h12 is diffuse." }),
+      vid("heads", "ni_pair_place_container_plate", "Place container on plate", 1600, 668,
+        { alt: "Attention of Next-Interaction Head L10h23 stays on the container, then moves to the plate after the grasp; unselected head L10h12 is diffuse." }),
+      vid("heads", "ni_mean24_pair_move_stapler_pad", "All 24 heads, averaged", 1600, 668,
+        { alt: "The mean attention of all 24 Next-Interaction Heads moves from the stapler to the mat once the stapler is grasped; unselected head L10h12 is diffuse." }),
+    ],
+    "mot-stage": [
+      vid("heads", "motion_stage_stack_blocks_two", "Stack blocks two", 1600, 396,
+        { col: ["motion_col_stack_blocks_two", 1040, 784], alt: "The motion field of Motion Head L7h0 follows the optical flow while the arm stacks two blocks; random head L7h20 does not." }),
+      vid("heads", "motion_stage_place_bread_basket", "Place bread in basket", 1600, 396,
+        { col: ["motion_col_place_bread_basket", 1040, 784], alt: "The motion field of Motion Head L7h0 follows the optical flow while both arms move; random head L7h20 does not." }),
+      vid("heads", "motion_stage_stack_blocks_three", "Stack blocks three", 1600, 396,
+        { alt: "The motion field of Motion Head L7h0 follows the optical flow through a three-block stacking episode; random head L7h20 does not." }),
+      vid("heads", "motion_stage_place_object_scale", "Place object on scale", 1600, 396,
+        { alt: "The motion field of Motion Head L7h0 follows the optical flow while the arm places an object on a scale; random head L7h20 does not." }),
+      vid("heads", "motion_stage_move_stapler_pad", "Move stapler to pad", 1600, 396,
+        { alt: "The motion field of Motion Head L7h0 follows the optical flow while the arm moves a stapler to a pad; random head L7h20 does not." }),
+    ],
+    // Head removal at inference (Zero-WAM after full FT, unseen RoboTwin tasks)
+    "abl-scene": [
+      vid("ablation", "same_scene_cup_100067", "Place empty cup", 1600, 828, {
+        col: ["same_scene_cup_100067_col", 1040, 808],
+        note: "One unseen scene that the policy solves, run again with heads removed. Only the removed heads differ. With random heads removed, the cup lands on the coaster. Without the <span class=\"c-nih\">Next-Interaction Heads</span> the gripper knocks it over. Without the <span class=\"c-mot\">Motion Heads</span> the arm never reaches it.",
+        alt: "Rollouts on one scene: with no heads or with 24 or 48 random heads removed the cup is placed; with the 24 Next-Interaction Heads or the 48 Motion Heads removed the rollout fails." }),
+      vid("ablation", "same_scene_stapler_100020", "Move stapler to pad", 1600, 828, {
+        col: ["same_scene_stapler_100020_col", 1040, 808],
+        note: "One unseen scene that the policy solves, run again with heads removed. Only the removed heads differ. With random heads removed, the stapler goes onto the pad. Without the <span class=\"c-nih\">Next-Interaction Heads</span> the grasp misses and the arm goes to the pad empty. Without the <span class=\"c-mot\">Motion Heads</span> the arm nudges the stapler and stalls.",
+        alt: "Rollouts on one scene: with no heads or with 24 or 48 random heads removed the stapler is moved; with the 24 Next-Interaction Heads or the 48 Motion Heads removed the rollout fails." }),
+      vid("ablation", "exec_vs_pred_seal_100154", "Predicted frames: stamp seal", 1600, 828, {
+        col: ["exec_vs_pred_seal_100154_col", 1040, 808],
+        note: "Top: what the robot does. Bottom: the frames the model predicts. With 48 random heads removed, the prediction tracks the grasp. Without the 48 <span class=\"c-mot\">Motion Heads</span> the predicted arm smears, and the gripper never closes on the seal.",
+        alt: "Executed and predicted frames with 48 random heads removed and with the 48 Motion Heads removed; the prediction degrades and the rollout fails in the second case." }),
+      vid("ablation", "exec_vs_pred_cup_100107", "Predicted frames: place empty cup", 1600, 828, {
+        col: ["exec_vs_pred_cup_100107_col", 1040, 808],
+        note: "Top: what the robot does. Bottom: the frames the model predicts. With 48 random heads removed, the prediction tracks the grasp. Without the 48 <span class=\"c-mot\">Motion Heads</span> the predicted arm and cup smear, and the arm never reaches the cup.",
+        alt: "Executed and predicted frames with 48 random heads removed and with the 48 Motion Heads removed; the prediction degrades and the rollout fails in the second case." }),
+    ],
+    "abl-wall": [
+      vid("ablation", "wall_motion_tall", "48 Motion Heads", 1600, 718, {
+        note: "Sixty unseen scenes with no heads removed (top), 48 random heads removed (middle) and the 48 <span class=\"c-mot\">Motion Heads</span> removed (bottom). Each scene keeps its place in all three blocks. They are ten scenes per task, chosen without regard to outcome. Every tile is a recorded rollout at 3× speed, and the counters count these tiles.",
+        alt: "Sixty rollouts with no heads removed, with 48 random heads removed, and with the 48 Motion Heads removed; in the last block every rollout fails." }),
+      vid("ablation", "wall_ni_tall", "24 Next-Interaction Heads", 1600, 718, {
+        note: "Sixty unseen scenes with no heads removed (top), 24 random heads removed (middle) and the 24 <span class=\"c-nih\">Next-Interaction Heads</span> removed (bottom). Each scene keeps its place in all three blocks. They are ten scenes per task, chosen without regard to outcome. Every tile is a recorded rollout at 3× speed, and the counters count these tiles.",
+        alt: "Sixty rollouts with no heads removed, with 24 random heads removed, and with the 24 Next-Interaction Heads removed; fewer succeed in the last block." }),
+      vid("ablation", "budget_sweep_motion", "12 to 48 heads", 1600, 430, {
+        note: "Twelve scenes that the policy solves with no heads or with 48 random heads removed, run again with 0, 12, 24, 36 or 48 <span class=\"c-mot\">Motion Heads</span> removed (top row) and with as many random heads removed (bottom row). Success falls step by step with the Motion Heads and holds with random heads.",
+        alt: "Twelve scenes with increasing numbers of Motion Heads or random heads removed; success falls only when Motion Heads are removed." }),
+    ],
+    // Same seed, Zero-WAM after Full FT vs. after HeadLight (main evaluation recordings)
+    "sim-pair": [
+      vid("sim", "sim_pair_move_stapler_pad", "Move stapler to pad", 1600, 828, {
+        col: ["sim_pair_move_stapler_pad_col", 1040, 812],
+        note: SIM_PAIR + " Full FT closes on the stapler but never lifts it, and goes to the pad empty-handed. HeadLight moves it onto the pad. Across this task's test scenes, HeadLight alone solves 33 and Full FT alone 22.",
+        alt: "Full FT closes on the stapler but does not lift it and goes to the pad empty-handed; HeadLight moves the stapler onto the pad." }),
+      vid("sim", "sim_pair_place_bread_basket", "Place bread in basket", 1600, 828, {
+        col: ["sim_pair_place_bread_basket_col", 1040, 812],
+        note: SIM_PAIR + " Full FT's first grasp closes on nothing. It later gets one of the two toasts into the basket and runs out of steps. HeadLight places both. Across this task's test scenes, HeadLight alone solves 70 and Full FT alone 40.",
+        alt: "Full FT gets one of two toasts into the basket before the step limit; HeadLight places both." }),
+      vid("sim", "sim_pair_place_empty_cup", "Place empty cup", 1600, 828, {
+        col: ["sim_pair_place_empty_cup_col", 1040, 812],
+        note: SIM_PAIR + " Full FT sets the cup down on the edge of the coaster, which does not count, then carries it off with the other arm. HeadLight sets it on the coaster. Across this task's test scenes, HeadLight alone solves 25 and Full FT alone 8.",
+        alt: "Full FT puts the cup down on the edge of the coaster and then carries it away; HeadLight sets it on the coaster." }),
+      vid("sim", "sim_pair_place_object_scale", "Place object on scale", 1600, 828, {
+        col: ["sim_pair_place_object_scale_col", 1040, 812],
+        note: SIM_PAIR + " Full FT closes on the bell but never lifts it, although its predicted frames show the bell being carried. HeadLight places it on the scale. Across this task's test scenes, HeadLight alone solves 66 and Full FT alone 34.",
+        alt: "Full FT closes on the object but never lifts it; HeadLight grasps it and places it on the scale." }),
+    ],
+  };
+
   /* --------------------------------------------------------------- helpers */
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -211,9 +300,9 @@
       const t = REAL_TASKS.find((x) => x.id === id);
       $$(".chip", root).forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.task === id)));
       $("#rb-instruction").textContent = t.instr;
-      $("#rb-frames").innerHTML = [1, 2, 3, 4, 5]
-        .map((k) => `<img src="static/images/rollouts/${t.id}/${k}.jpg" alt="${t.name}, keyframe ${k} of 5" loading="lazy">`)
-        .join("");
+      const clip = $("#rb-clip");
+      initClip(clip).load({ src: `static/videos/real/real_${t.id}.mp4`, poster: `static/videos/real/real_${t.id}.jpg`, w: 1280, h: 480 });
+      $("video", clip).setAttribute("aria-label", `Real-robot rollout: ${t.instr}`);
       $("#rb-counts").innerHTML = ["zero", "lingbot"].map((bb) => `
         <div class="count-block">
           <h4>${SIM[bb].label} · successes out of 20</h4>
@@ -233,6 +322,101 @@
       if (chip) show(chip.dataset.task);
     });
     show(REAL_TASKS[4].id); // open on an unseen task
+  }
+
+  /* ----------------------------------------------------------------- clips */
+  // Muted loops. A clip fetches its file the first time it comes on screen and plays only while it is
+  // visible. [data-clipset="<key>"] builds its chips from CLIPS[key]; a lone .clip with a
+  // <video data-src> works without a set. With reduced motion, clips start paused.
+  const reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const CLIP_ICONS =
+    '<svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1h3.6v12H2zM8.4 1H12v12H8.4z"/></svg>' +
+    '<svg class="i-play" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 1 12.5 7l-10 6z"/></svg>';
+
+  function initClip(clip) {
+    if (clip._clip) return clip._clip;
+    const v = $("video", clip);
+    if (!v) return null;
+    v.muted = true; v.loop = true; v.playsInline = true;
+    const bar = document.createElement("div");
+    bar.className = "clip-bar"; bar.innerHTML = "<i></i>";
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "clip-btn"; btn.innerHTML = CLIP_ICONS;
+    clip.append(bar, btn);
+    const fill = bar.firstChild;
+    let onScreen = false, userPaused = reduced, raf = 0;
+
+    const paint = () => {
+      if (v.duration) fill.style.transform = `scaleX(${v.currentTime / v.duration})`;
+      raf = v.paused ? 0 : requestAnimationFrame(paint);
+    };
+    const sync = () => {
+      if (onScreen && !userPaused) {
+        if (!v.getAttribute("src") && v.dataset.src) v.src = v.dataset.src;
+        const p = v.play();
+        if (p && p.catch) p.catch(() => {});
+      } else {
+        v.pause();
+      }
+      clip.classList.toggle("is-paused", userPaused);
+      btn.setAttribute("aria-label", userPaused ? "Play video" : "Pause video");
+    };
+    const toggle = () => { userPaused = !userPaused; sync(); };
+    v.addEventListener("play", () => { if (!raf) raf = requestAnimationFrame(paint); });
+    btn.addEventListener("click", toggle);
+    v.addEventListener("click", toggle);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver((es) => { onScreen = es[es.length - 1].isIntersecting; sync(); }, { threshold: 0.2 }).observe(clip);
+    } else {
+      onScreen = true;
+    }
+    sync();
+    clip._clip = {
+      load(item) {                     // swap the file (chips)
+        if (v.dataset.src === item.src) return;
+        if (item.w) { v.width = item.w; v.height = item.h; }
+        v.poster = item.poster || "";
+        v.dataset.src = item.src;
+        v.removeAttribute("src"); v.load();
+        fill.style.transform = "scaleX(0)";
+        sync();
+      },
+    };
+    return clip._clip;
+  }
+
+  const narrow = window.matchMedia("(max-width: 640px)");
+  function initClipsets() {
+    $$("[data-clipset]").forEach((root) => {
+      const items = CLIPS[root.dataset.clipset];
+      const clip = $(".clip", root);
+      if (!items || !clip) return;
+      const api = initClip(clip), v = $("video", clip);
+      const chips = $(".clip-chips", root), note = $(".clip-note", root);
+      let cur = 0;
+      const show = (i) => {
+        cur = i;
+        const it = narrow.matches && items[i].col ? Object.assign({}, items[i], items[i].col) : items[i];
+        api.load(it);
+        v.setAttribute("aria-label", it.alt || it.name);
+        if (chips) $$(".chip", chips).forEach((c, j) => c.setAttribute("aria-pressed", String(i === j)));
+        if (note && it.note) note.innerHTML = it.note;
+      };
+      if (chips && items.length > 1) {
+        chips.innerHTML = items
+          .map((it, i) => `<button class="chip" type="button" aria-pressed="false" data-i="${i}">${it.name}</button>`)
+          .join("");
+        chips.addEventListener("click", (e) => {
+          const c = e.target.closest(".chip");
+          if (c) show(+c.dataset.i);
+        });
+      } else if (chips) {
+        chips.remove();
+      }
+      show(0);
+      if (items.some((it) => it.col)) narrow.addEventListener("change", () => show(cur));
+    });
+    $$(".clip").forEach(initClip);
   }
 
   /* ------------------------------------------------------------------ tabs */
@@ -359,6 +543,7 @@
   hbars($("#pathway-chart"), PATHWAYS, 70);
   renderReal();
   renderBrowser();
+  initClipsets();
   scrollEntry();
 
   if (window.renderMathInElement) {

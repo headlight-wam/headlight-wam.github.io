@@ -619,6 +619,77 @@ th.c-nih-bg { color: var(--nih) !important; border-color: var(--nih) !important;
 th.c-mot-bg { color: var(--mot) !important; border-color: var(--mot) !important; }
 table.data.compact { border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); }
 
+/* ============================== VIDEO ==============================
+   Clips are muted loops that play only while on screen. The frame is the video
+   itself: rounded corners, no chrome. A hairline of light runs along the bottom
+   edge as it plays; the pause control appears on hover, focus, or when paused. */
+.clip {
+  position: relative; display: block; margin: 0;
+  border-radius: 12px; overflow: hidden;
+  background: var(--paper-3);
+  isolation: isolate;                 /* keeps the rounded clip while the block fades in */
+}
+.clip video { display: block; width: 100%; height: auto; cursor: pointer; }
+.clip-bar {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+  background: rgba(58, 49, 41, .16);
+  pointer-events: none;
+}
+.clip-bar i {
+  display: block; height: 100%; width: 100%;
+  background: var(--glow);
+  box-shadow: 0 0 9px 1px rgba(244, 189, 88, .85);
+  transform: scaleX(0); transform-origin: left center;
+}
+.clip-btn {
+  appearance: none; cursor: pointer;
+  position: absolute; right: 10px; bottom: 13px;
+  width: 34px; height: 34px; padding: 0;
+  display: grid; place-items: center;
+  border: 0; border-radius: 50%;
+  background: rgba(58, 49, 41, .74); color: #fffaf0;
+  opacity: 0; transition: opacity .25s ease, background-color .2s ease;
+}
+.clip-btn svg { width: 14px; height: 14px; fill: currentColor; }
+.clip-btn .i-play { display: none; margin-left: 2px; }
+.clip.is-paused .clip-btn .i-play { display: block; }
+.clip.is-paused .clip-btn .i-pause { display: none; }
+.clip:hover .clip-btn, .clip-btn:focus-visible, .clip.is-paused .clip-btn { opacity: 1; }
+.clip-btn:hover { background: var(--ink); }
+@media (hover: none) {            /* touch: tap the video to pause; the control shows only while paused */
+  .clip-btn { opacity: 0; pointer-events: none; }
+  .clip.is-paused .clip-btn { opacity: 1; pointer-events: auto; }
+}
+
+/* A set of clips: chips pick the scene, one video shows it. */
+.clipset { margin: 0; }
+.clip-chips { justify-content: center; margin-top: 16px; }
+.clip-note {
+  margin: 14px auto 0; max-width: 52rem;
+  font-size: .92rem; line-height: 1.65; color: var(--muted);
+  text-align: center; text-wrap: balance;
+}
+.clip-hero { max-width: 980px; margin: 0 auto clamp(40px, 5.4vw, 64px); }
+.clip-figure { max-width: 860px; margin: 0 auto clamp(36px, 4.6vw, 54px); }
+.clipset + .clipset { margin-top: clamp(34px, 4.4vw, 52px); }
+.stills .figure + .figure { margin-top: 18px; }
+.family > .clip { margin-bottom: 20px; border-radius: 8px; }
+.rb-note { margin: 12px 0 24px; max-width: none; text-align: left; font-size: .86rem; text-wrap: pretty; }
+.family .clipset { margin-bottom: 22px; }
+.family .clip-chips { justify-content: flex-start; margin-top: 12px; gap: 6px; }
+.family .chip { font-size: .8rem; padding: 5px 10px; border-radius: 8px; }
+
+/* Still figures that a video now leads: folded away under it. */
+.stills { margin-top: 26px; }
+.stills > summary {
+  width: fit-content; margin: 0 auto; cursor: pointer;
+  font-family: var(--mono); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--muted);
+}
+.stills > summary:hover { color: var(--ink); }
+.stills > summary::marker { color: var(--taupe-light); }
+.stills[open] > summary { margin-bottom: 22px; }
+
 /* ============================== ROLLOUT BROWSER ============================== */
 .browser {
   border: 1px solid var(--line);
@@ -662,15 +733,6 @@ table.data.compact { border-top: 1px solid var(--line-strong); border-bottom: 1p
 }
 .instruction::before { content: "“"; color: var(--glow-edge); margin-right: 1px; }
 .instruction::after { content: "”"; color: var(--glow-edge); margin-left: 1px; }
-.frames { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-.frames img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: var(--paper-3); animation: fadein .5s var(--ease) both; }
-.frames img:nth-child(2) { animation-delay: .05s; } .frames img:nth-child(3) { animation-delay: .1s; }
-.frames img:nth-child(4) { animation-delay: .15s; } .frames img:nth-child(5) { animation-delay: .2s; }
-@keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.frame-axis {
-  display: flex; justify-content: space-between; margin: 8px 2px 24px;
-  font-family: var(--mono); font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
-}
 .counts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 36px; padding-top: 22px; border-top: 1px solid var(--line); }
 .count-block h4 { margin: 0 0 10px; font-size: .84rem; font-weight: 700; color: var(--ink-2); }
 .count-row { display: grid; grid-template-columns: 82px 1fr 46px; align-items: center; gap: 10px; font-size: .84rem; margin-bottom: 7px; }
@@ -778,8 +840,6 @@ table.data.compact { border-top: 1px solid var(--line-strong); border-bottom: 1p
   .bib pre { padding: 52px 18px 20px; }             /* the Copy button gets its own row above the code */
   .task-picker { grid-template-columns: 1fr; }
   .task-group + .task-group { border-left: 0; border-top: 1px solid var(--line); }
-  .frames { grid-template-columns: repeat(3, 1fr); }
-  .frames img:nth-child(2), .frames img:nth-child(4) { display: none; }   /* keep first, middle, last */
   .axis-ticks span:nth-child(even) { display: none; }
   .counts { grid-template-columns: 1fr; }
   .hbar, .axis { grid-template-columns: 110px 1fr !important; gap: 10px; }
