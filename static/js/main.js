@@ -118,11 +118,6 @@
       vid("heads", "motion_stage_move_stapler_pad", "Move stapler to pad", 1600, 396,
         { alt: "The motion field of Motion Head L7h0 follows the optical flow while the arm moves a stapler to a pad; random head L7h20 does not." }),
     ],
-    // One HeadLight rollout per unseen task; plays once (data-once on the video)
-    "six": [
-      vid("sim", "sim_headlight_6tasks", "Six unseen tasks", 1600, 800, { col: ["sim_headlight_6tasks_col", 1040, 1180],
-        alt: "Zero-WAM with HeadLight completing the six unseen RoboTwin tasks, one rollout per task." }),
-    ],
     // Head removal at inference (Zero-WAM after full FT, unseen RoboTwin tasks)
     "abl-scene": [
       vid("ablation", "same_scene_cup_100067", "Place empty cup", 1600, 828, {
@@ -301,6 +296,15 @@
     show(REAL_TASKS[4].id); // open on an unseen task
   }
 
+  // One HeadLight rollout per unseen task, each its own clip in a grid: a tile plays once (data-once on the
+  // video), stops on its last frame and offers Replay by itself. Stage tiles in three columns, narrow tiles in two.
+  [["place_object_scale", "Place object on scale"], ["stamp_seal", "Stamp seal"],
+   ["move_stapler_pad", "Move stapler to pad"], ["place_bread_basket", "Place bread in basket"],
+   ["place_empty_cup", "Place empty cup"], ["stack_blocks_three", "Stack blocks three"]].forEach(([id, name]) => {
+    CLIPS[`six-${id}`] = [vid("sim", `sim_six_${id}`, name, 528, 396, { col: [`sim_six_${id}_col`, 516, 388],
+      alt: `Zero-WAM with HeadLight completing the unseen RoboTwin task: ${name.toLowerCase()}.` })];
+  });
+
   /* ----------------------------------------------------------------- clips */
   // Muted loops. A clip fetches its file the first time it comes on screen and plays only while it is
   // visible. [data-clipset="<key>"] builds its chips from CLIPS[key]; a lone .clip with a
@@ -348,6 +352,7 @@
     const toggle = () => {
       if (ended) { ended = false; userPaused = false; v.currentTime = 0; }
       else userPaused = !userPaused;
+      onScreen = true;                 // a click means the clip is in view, even when less than 60% of its group is
       sync();
     };
     v.addEventListener("ended", () => { ended = true; fill.style.transform = "scaleX(1)"; sync(); });
@@ -356,14 +361,15 @@
     v.addEventListener("click", toggle);
     if ("IntersectionObserver" in window) {
       // a one-shot clip waits until most of it is in view, so its start is not missed
-      // (60% of the clip, or 60% of the viewport when the clip is taller than the screen)
+      // (60% of the clip, or 60% of the viewport when the clip is taller than the screen).
+      // The clips of one [data-clip-group] are watched as one block, so they start together.
       new IntersectionObserver((es) => {
         const e = es[es.length - 1];
         onScreen = once
           ? e.intersectionRatio >= 0.6 || (!!e.rootBounds && e.intersectionRect.height >= 0.6 * e.rootBounds.height)
           : e.isIntersecting;
         sync();
-      }, { threshold: once ? [0.2, 0.4, 0.6] : 0.2 }).observe(clip);
+      }, { threshold: once ? [0.2, 0.4, 0.6] : 0.2 }).observe(clip.closest("[data-clip-group]") || clip);
     } else {
       onScreen = true;
     }

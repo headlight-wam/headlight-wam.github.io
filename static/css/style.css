@@ -664,6 +664,18 @@ table.data.compact { border-top: 1px solid var(--line-strong); border-bottom: 1p
   .clip.is-paused .clip-btn, .clip.is-ended .clip-btn { opacity: 1; pointer-events: auto; }
 }
 
+/* A grid of one-shot clips that reads as one frame: paper gutters, only the outer corners rounded.
+   Every tile is its own clip, so it ends and offers Replay by itself. */
+.clip-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(3px, .5vw, 6px);
+  border-radius: 12px; overflow: hidden; isolation: isolate;
+}
+.clip-grid .clip { border-radius: 0; }
+@media (max-width: 640px) {
+  .clip-grid { grid-template-columns: repeat(2, 1fr); }
+  .clip-grid .clip.is-ended .clip-btn { height: 30px; gap: 6px; padding: 0 12px 0 9px; border-radius: 15px; font-size: .76rem; }
+}
+
 /* A set of clips: chips pick the scene, one video shows it. */
 .clipset { margin: 0; }
 .clip-chips { justify-content: center; margin-top: 16px; }
