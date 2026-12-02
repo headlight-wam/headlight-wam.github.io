@@ -411,7 +411,7 @@ sup { font-size: .68em; line-height: 0; }
   position: absolute; top: 0; bottom: 0; left: 50%; width: 1px;
   background: var(--line);
 }
-.family-grid > *, .two-col > *, .steps > li > * { min-width: 0; }   /* let wide content scroll instead of stretching the grid */
+.family-grid > *, .steps > li > * { min-width: 0; }   /* let wide content scroll instead of stretching the grid */
 .family { display: flex; flex-direction: column; background: var(--paper); }
 .family.nih { --accent: var(--nih); --soft: var(--nih-soft); }
 .family.mot { --accent: var(--mot); --soft: var(--mot-soft); }
@@ -491,11 +491,6 @@ sup { font-size: .68em; line-height: 0; }
 .card-sub { margin: 4px 0 18px; font-size: .9rem; color: var(--muted); }
 .card-foot { margin: 16px 0 0; font-size: .9rem; color: var(--muted); line-height: 1.62; }
 .card-foot.center { font-size: .92rem; text-align: center; text-wrap: balance; }
-.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-/* Side-by-side panels are the same height: the shorter chart spreads its rows to fill, and both notes sit on the bottom edge. */
-.two-col .card { margin-bottom: 0; display: flex; flex-direction: column; }
-.two-col .hbars { flex: 1; align-content: space-between; }
-
 .seg { display: inline-flex; gap: 2px; background: var(--paper-3); border-radius: 11px; padding: 3px; }
 .seg button {
   appearance: none; cursor: pointer; background: transparent;
@@ -521,9 +516,7 @@ sup { font-size: .68em; line-height: 0; }
 
 /* Horizontal bar chart */
 .hbars { display: grid; gap: 10px; }
-.hbars.compact { gap: 8px; }
 .hbar { display: grid; grid-template-columns: minmax(130px, 210px) 1fr; align-items: center; gap: 14px; }
-.hbars.compact .hbar { grid-template-columns: minmax(120px, 190px) 1fr; }
 .hbar-label { font-size: .84rem; color: var(--ink-2); text-align: right; line-height: 1.25; }
 .hbar-label small { display: block; color: var(--muted); font-size: .74rem; }
 .hbar-track {
@@ -532,7 +525,6 @@ sup { font-size: .68em; line-height: 0; }
   border-left: 1px solid var(--line-strong);
   cursor: default;
 }
-.hbars.compact .hbar-track { height: 22px; }
 .hbar-track::before {               /* recessive gridlines, one per axis tick */
   content: ""; position: absolute; inset: 0;
   background-image: linear-gradient(90deg, transparent calc(100% - 1px), rgba(116, 99, 80, .11) calc(100% - 1px));
@@ -565,7 +557,6 @@ sup { font-size: .68em; line-height: 0; }
 .hbar-track:hover .hbar-fill, .hbar-track:focus-visible .hbar-fill { filter: brightness(1.06) saturate(1.1); }
 .hbar.divider { margin-top: 4px; padding-top: 10px; border-top: 1px dashed var(--line-strong); }
 .axis { display: grid; grid-template-columns: minmax(130px, 210px) 1fr; gap: 14px; font-size: .7rem; color: var(--muted); }
-.hbars.compact + .axis, .hbars.compact .axis { grid-template-columns: minmax(120px, 190px) 1fr; }
 .axis-ticks { position: relative; height: 14px; margin-right: 52px; }
 .axis-ticks span { position: absolute; transform: translateX(-50%); font-variant-numeric: tabular-nums; }
 
@@ -622,7 +613,8 @@ table.data.compact { border-top: 1px solid var(--line-strong); border-bottom: 1p
 /* ============================== VIDEO ==============================
    Clips are muted loops that play only while on screen. The frame is the video
    itself: rounded corners, no chrome. A hairline of light runs along the bottom
-   edge as it plays; the pause control appears on hover, focus, or when paused. */
+   edge as it plays; the pause control appears on hover, focus, or when paused.
+   A one-shot clip (video[data-once]) stops on its last frame and shows Replay. */
 .clip {
   position: relative; display: block; margin: 0;
   border-radius: 12px; overflow: hidden;
@@ -652,13 +644,24 @@ table.data.compact { border-top: 1px solid var(--line-strong); border-bottom: 1p
 }
 .clip-btn svg { width: 14px; height: 14px; fill: currentColor; }
 .clip-btn .i-play { display: none; margin-left: 2px; }
+.clip-btn .i-replay, .clip-btn span { display: none; }
 .clip.is-paused .clip-btn .i-play { display: block; }
-.clip.is-paused .clip-btn .i-pause { display: none; }
-.clip:hover .clip-btn, .clip-btn:focus-visible, .clip.is-paused .clip-btn { opacity: 1; }
+.clip.is-paused .clip-btn .i-pause, .clip.is-ended .clip-btn .i-pause { display: none; }
+.clip.is-ended .clip-btn {          /* finished: a labelled Replay pill on the centre of the frame, clear of the outcome badges */
+  display: inline-flex; align-items: center; gap: 8px;
+  right: auto; bottom: auto; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: auto; height: 40px; padding: 0 18px 0 14px; border-radius: 20px;
+  font: 600 .88rem/1 var(--sans); letter-spacing: .01em;
+  background: rgba(58, 49, 41, .86);
+  box-shadow: 0 6px 22px -8px rgba(58, 49, 41, .7);
+}
+.clip.is-ended .clip-btn .i-replay { display: block; }
+.clip.is-ended .clip-btn span { display: inline; }
+.clip:hover .clip-btn, .clip-btn:focus-visible, .clip.is-paused .clip-btn, .clip.is-ended .clip-btn { opacity: 1; }
 .clip-btn:hover { background: var(--ink); }
-@media (hover: none) {            /* touch: tap the video to pause; the control shows only while paused */
+@media (hover: none) {            /* touch: tap the video to pause; the control shows only while paused or finished */
   .clip-btn { opacity: 0; pointer-events: none; }
-  .clip.is-paused .clip-btn { opacity: 1; pointer-events: auto; }
+  .clip.is-paused .clip-btn, .clip.is-ended .clip-btn { opacity: 1; pointer-events: auto; }
 }
 
 /* A set of clips: chips pick the scene, one video shows it. */
@@ -670,14 +673,10 @@ table.data.compact { border-top: 1px solid var(--line-strong); border-bottom: 1p
   text-align: center; text-wrap: balance;
 }
 .clip-hero { max-width: 980px; margin: 0 auto clamp(40px, 5.4vw, 64px); }
-.clip-figure { max-width: 860px; margin: 0 auto clamp(36px, 4.6vw, 54px); }
-.clipset + .clipset { margin-top: clamp(34px, 4.4vw, 52px); }
+.clip-figure { margin: 0 auto clamp(36px, 4.6vw, 54px); }
+.card + .clipset { margin-top: clamp(30px, 3.8vw, 44px); }      /* a chart, then the rollouts behind it */
 .stills .figure + .figure { margin-top: 18px; }
-.family > .clip { margin-bottom: 20px; border-radius: 8px; }
-.rb-note { margin: 12px 0 24px; max-width: none; text-align: left; font-size: .86rem; text-wrap: pretty; }
-.family .clipset { margin-bottom: 22px; }
-.family .clip-chips { justify-content: flex-start; margin-top: 12px; gap: 6px; }
-.family .chip { font-size: .8rem; padding: 5px 10px; border-radius: 8px; }
+.rb-note { margin: 12px 0 0; max-width: none; text-align: left; font-size: .86rem; text-wrap: pretty; }
 
 /* Still figures that a video now leads: folded away under it. */
 .stills { margin-top: 26px; }
@@ -733,15 +732,6 @@ table.data.compact { border-top: 1px solid var(--line-strong); border-bottom: 1p
 }
 .instruction::before { content: "“"; color: var(--glow-edge); margin-right: 1px; }
 .instruction::after { content: "”"; color: var(--glow-edge); margin-left: 1px; }
-.counts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 36px; padding-top: 22px; border-top: 1px solid var(--line); }
-.count-block h4 { margin: 0 0 10px; font-size: .84rem; font-weight: 700; color: var(--ink-2); }
-.count-row { display: grid; grid-template-columns: 82px 1fr 46px; align-items: center; gap: 10px; font-size: .84rem; margin-bottom: 7px; }
-.count-row .name { color: var(--ink-2); }
-.count-row.is-hl .name { color: var(--ink); font-weight: 700; }
-.dots { display: grid; grid-template-columns: repeat(20, 1fr); gap: 2px; }
-.dots i { height: 10px; border-radius: 2.5px; background: var(--paper-3); }
-.dots i.on { background: var(--fill); }
-.count-row .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ink); }
 
 /* ============================== BIBTEX ============================== */
 .bib { position: relative; }
@@ -811,7 +801,7 @@ table.data.compact { border-top: 1px solid var(--line-strong); border-bottom: 1p
 @media (max-width: 900px) {
   .stats { grid-template-columns: repeat(2, 1fr); }
   .stat-num { font-size: clamp(2rem, 6.4vw, 2.75rem); }
-  .family-grid, .two-col, .vbar-panels { grid-template-columns: 1fr; }
+  .family-grid, .vbar-panels { grid-template-columns: 1fr; }
   .abstract p { text-align: left; }   /* narrow lines: justified text opens wide word gaps */
   .family-grid { gap: 56px 0; }
   .family-grid::before { display: none; }
@@ -841,7 +831,6 @@ table.data.compact { border-top: 1px solid var(--line-strong); border-bottom: 1p
   .task-picker { grid-template-columns: 1fr; }
   .task-group + .task-group { border-left: 0; border-top: 1px solid var(--line); }
   .axis-ticks span:nth-child(even) { display: none; }
-  .counts { grid-template-columns: 1fr; }
   .hbar, .axis { grid-template-columns: 110px 1fr !important; gap: 10px; }
   .hbar-label { font-size: .78rem; }
   .vbar { width: 28px; }

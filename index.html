@@ -105,6 +105,7 @@
       <a href="#overview">Overview</a>
       <a href="#heads">Two Head Families</a>
       <a href="#method">Method</a>
+      <a href="#ablation">Ablation</a>
       <a href="#results">Results</a>
       <a href="#real">Real Robot</a>
       <a href="#bibtex">BibTeX</a>
@@ -125,7 +126,7 @@
     <figure class="clipset clip-hero" data-clipset="duo">
       <div class="clip"><video muted loop playsinline preload="none"></video></div>
       <div class="chips clip-chips" role="group" aria-label="Episode"></div>
-      <figcaption class="clip-note">One Zero-WAM episode, slowed down, seen by one head of each family. Left: attention of a <span class="c-nih">Next-Interaction Head</span>, with the upcoming target marked. Right: the motion field of a <span class="c-mot">Motion Head</span>, one arrow per video token.</figcaption>
+      <figcaption class="clip-note">One Zero-WAM episode, slowed down, seen by one head of each family. Left: attention of a <span class="c-nih">Next-Interaction Head</span>. The white box is where the robot will grasp or release next. Right: the motion field of a <span class="c-mot">Motion Head</span>, one arrow per video token.</figcaption>
     </figure>
 
     <div class="stats">
@@ -183,12 +184,10 @@
           <h3>Next-Interaction Heads</h3>
           <p class="family-sub">Where to interact next</p>
         </header>
-        <figure class="clip">
-          <video muted loop playsinline preload="none" width="1040" height="388" poster="static/videos/heads/ni_col_move_stapler_pad.jpg" data-src="static/videos/heads/ni_col_move_stapler_pad.mp4" aria-label="Attention of Next-Interaction Head L10h23 sits on the stapler, then moves to the mat once the stapler is grasped. Unselected head L10h12 attends diffusely."></video>
-        </figure>
+        <img src="static/images/figures/nih_attention.png" width="820" height="358" alt="Attention map of Next-Interaction Head L10h23 focusing on the upcoming grasp target, next to an unselected head with diffuse attention." loading="lazy">
         <p>To find them, we mask the token covering the <em>upcoming</em> interaction target and measure how much each head's output changes. We compare that change against four control tokens: a random token, one equidistant from the gripper, the previous target, and the target after next. A head counts only if the true next target matters more than every control.</p>
         <div class="eq">$$S_N(\ell,h)=\min_{c}\,\log\frac{\mathbb{E}_f\!\left[\Delta_{\ell,h}(\mathcal{T})\right]}{\mathbb{E}_f\!\left[\Delta_{\ell,h}(\mathcal{C}_c)\right]}$$</div>
-        <p class="note">Selected head L10h23 (left) locks onto the stapler, then onto the mat once the stapler is grasped. Same-layer unselected head L10h12 (right) attends diffusely. The white square marks the upcoming target.</p>
+        <p class="note">The selected head locks onto the grasp target and ignores the distractor. A same-layer unselected head attends diffusely.</p>
       </article>
 
       <article class="family mot">
@@ -197,12 +196,10 @@
           <h3>Motion Heads</h3>
           <p class="family-sub">How the robot and objects move</p>
         </header>
-        <figure class="clip">
-          <video muted loop playsinline preload="none" width="1040" height="784" poster="static/videos/heads/motion_col_stack_blocks_two.jpg" data-src="static/videos/heads/motion_col_stack_blocks_two.mp4" aria-label="Optical flow next to the attention-induced motion field of Motion Head L7h0, which follows it, and of random head L7h20, which does not."></video>
-        </figure>
+        <img src="static/images/figures/motion_flow.png" width="850" height="704" alt="Optical flow compared with the attention-induced motion field of Motion Head L7h0, which matches it, and random head L7h20, which does not." loading="lazy">
         <p>Each head's cross-frame attention defines a motion field: every patch points to where it attends in the previous frame. We score heads by how well that field agrees with optical flow, using cosine similarity.</p>
         <div class="eq">$$S_M(\ell,h)=\mathbb{E}_{f,p}\!\left[\cos\!\big(\hat{\mathbf{u}}^{f}_{\ell,h}(p),\,\mathbf{u}^{f}(p)\big)\right]$$</div>
-        <p class="note">Motion Head L7h0 tracks the moving arm and gripper. Random head L7h20 gives disorganized offsets. Arrows are drawn from the attended location to the patch, so they point along the motion. 0.6× speed.</p>
+        <p class="note">Motion Head L7h0 tracks the moving arm and gripper. Random head L7h20 gives disorganized offsets.</p>
       </article>
     </div>
 
@@ -215,7 +212,7 @@
         <figure class="clipset" data-clipset="nih-stage">
           <div class="clip"><video muted loop playsinline preload="none"></video></div>
           <div class="chips clip-chips" role="group" aria-label="Episode"></div>
-          <figcaption class="clip-note">Zero-WAM on RoboTwin episodes, slowed down. Left: Next-Interaction Head L10h23. Right: unselected head L10h12 from the same layer. The white square marks the upcoming interaction target, and the strip below tracks the share of attention on it.</figcaption>
+          <figcaption class="clip-note">Zero-WAM on RoboTwin episodes, slowed down. Left: Next-Interaction Head L10h23. Right: random head L10h12 from the same layer. The white box is the ground-truth location of the robot's next grasp or release, taken from the recorded episode. The strip below tracks the share of attention inside it.</figcaption>
         </figure>
         <details class="stills">
           <summary>Paper figure</summary>
@@ -276,19 +273,59 @@
   </div>
 </section>
 
+<!-- ============================== HEAD REMOVAL ============================== -->
+<section class="section" id="ablation">
+  <div class="container">
+    <header class="sec-head">
+      <p class="eyebrow"><i class="cell" aria-hidden="true"></i>04</p>
+      <h2 class="section-title">What happens without the heads</h2>
+      <p class="lead">We zero the output of each head group at inference and compare with zeroing the same number of random heads.</p>
+    </header>
+
+    <div class="card">
+      <h3>Removing heads at inference</h3>
+      <p class="card-sub">Zero-WAM after full FT, unseen tasks. Lower success means the heads matter more.</p>
+      <div class="hbars" id="ablation-chart"></div>
+      <p class="card-foot">The two sets are disjoint among all 720 video heads. Removing the 48 Motion Heads drops success to near zero.</p>
+    </div>
+
+    <figure class="clipset" data-clipset="abl-scene">
+      <div class="clip"><video muted loop playsinline preload="none"></video></div>
+      <div class="chips clip-chips" role="group" aria-label="Scene"></div>
+      <figcaption class="clip-note"></figcaption>
+    </figure>
+
+    <h3 class="sub-title">The heads exist in other WAMs too</h3>
+    <p class="lead small">We rediscover both head families on four more public WAM checkpoints, without fine-tuning, and remove them at inference. Each removal is compared with removing the same number of random video heads.</p>
+    <div class="table-wrap">
+      <table class="data compact">
+        <thead>
+          <tr><th rowspan="2">Model</th><th rowspan="2">Benchmark</th><th rowspan="2">Original</th><th colspan="2" class="grp c-nih-bg">Next-Interaction</th><th colspan="2" class="grp c-mot-bg">Motion</th></tr>
+          <tr><th>random</th><th>selected</th><th>random</th><th>selected</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Fast-WAM</td><td>RoboTwin 2.0</td><td>91.9</td><td>90.0</td><td><b>85.6</b></td><td>91.8</td><td><b>90.5</b></td></tr>
+          <tr><td>Motus</td><td>RoboTwin 2.0</td><td>88.7</td><td>81.7</td><td><b>74.9</b></td><td>85.0</td><td><b>75.8</b></td></tr>
+          <tr><td>OpenWAM-α</td><td>LIBERO</td><td>99.3</td><td>98.6</td><td><b>91.9</b></td><td>98.2</td><td><b>72.4</b></td></tr>
+          <tr><td>Cosmos3-Edge</td><td>LIBERO</td><td>98.0</td><td>81.9</td><td><b>51.7</b></td><td>96.6</td><td><b>37.5</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="card-foot center">Values are success rates (%). The size of each drop depends on how the model routes video information to actions. For example, Motion Heads matter most when actions depend on predicted future frames.</p>
+  </div>
+</section>
+
 <!-- ============================== RESULTS ============================== -->
 <section class="section" id="results">
   <div class="container">
     <header class="sec-head">
-      <p class="eyebrow"><i class="cell" aria-hidden="true"></i>04</p>
+      <p class="eyebrow"><i class="cell" aria-hidden="true"></i>05</p>
       <h2 class="section-title">Generalization to unseen tasks</h2>
       <p class="lead">Every method is adapted on 43 seen RoboTwin 2.0 tasks and evaluated on 6 unseen tasks (100 trials × 3 seeds each). LoRA's rank is chosen to match HeadLight's parameter budget (113.5M vs. 113.3M).</p>
     </header>
 
-    <figure class="clip-figure">
-      <div class="clip">
-        <video muted loop playsinline preload="none" width="1036" height="536" poster="static/videos/sim/sim_headlight_6tasks.jpg" data-src="static/videos/sim/sim_headlight_6tasks.mp4" aria-label="Zero-WAM with HeadLight completing the six unseen RoboTwin tasks."></video>
-      </div>
+    <figure class="clipset clip-figure" data-clipset="six">
+      <div class="clip"><video muted playsinline preload="none" data-once></video></div>
       <figcaption class="clip-note">The six unseen tasks, completed by Zero-WAM with HeadLight (executed head-camera view).</figcaption>
     </figure>
 
@@ -316,32 +353,12 @@
       </details>
     </div>
 
-    <div class="two-col">
-      <div class="card">
-        <h3>Removing heads at inference</h3>
-        <p class="card-sub">Zero-WAM after full FT, unseen tasks. Lower success means the heads matter more.</p>
-        <div class="hbars compact" id="ablation-chart"></div>
-        <p class="card-foot">The two sets are disjoint among all 720 video heads. Removing the 48 Motion Heads drops success to near zero.</p>
-      </div>
-      <div class="card">
-        <h3>The two pathways are complementary</h3>
-        <p class="card-sub">Zero-WAM, unseen tasks. Each pathway is compared with an equally sized random-head control.</p>
-        <div class="hbars compact" id="pathway-chart"></div>
-        <p class="card-foot">Each pathway alone beats its random-head control. Combining them adds more than 6 points over either pathway alone.</p>
-      </div>
+    <div class="card">
+      <h3>The two pathways are complementary</h3>
+      <p class="card-sub">Zero-WAM, unseen tasks. Each pathway is compared with an equally sized random-head control.</p>
+      <div class="hbars" id="pathway-chart"></div>
+      <p class="card-foot">Each pathway alone beats its random-head control. Combining them adds more than 6 points over either pathway alone.</p>
     </div>
-
-    <h3 class="sub-title">What removing the heads looks like</h3>
-    <figure class="clipset" data-clipset="abl-scene">
-      <div class="clip"><video muted loop playsinline preload="none"></video></div>
-      <div class="chips clip-chips" role="group" aria-label="Scene"></div>
-      <figcaption class="clip-note"></figcaption>
-    </figure>
-    <figure class="clipset" data-clipset="abl-wall">
-      <div class="clip"><video muted loop playsinline preload="none"></video></div>
-      <div class="chips clip-chips" role="group" aria-label="Head set"></div>
-      <figcaption class="clip-note"></figcaption>
-    </figure>
 
     <h3 class="sub-title">Same scene, different outcome</h3>
     <figure class="clipset" data-clipset="sim-pair">
@@ -355,24 +372,6 @@
       <figure class="figure flat"><img src="static/images/figures/sim_place_bread.png" width="1695" height="412" alt="Full FT fails to lift the bread; HeadLight places it in the basket." loading="lazy"></figure>
       <p class="caption-out">Executed head-camera frames at matching action steps on identical unseen scenes (Zero-WAM). Full FT closes its gripper on or beside the object but fails to lift it. HeadLight grasps, carries, and places the object.</p>
     </details>
-
-    <h3 class="sub-title">The heads exist in other WAMs too</h3>
-    <p class="lead small">We rediscover both head families on four more public WAM checkpoints, without fine-tuning, and remove them at inference. Each removal is compared with removing the same number of random video heads.</p>
-    <div class="table-wrap">
-      <table class="data compact">
-        <thead>
-          <tr><th rowspan="2">Model</th><th rowspan="2">Benchmark</th><th rowspan="2">Original</th><th colspan="2" class="grp c-nih-bg">Next-Interaction</th><th colspan="2" class="grp c-mot-bg">Motion</th></tr>
-          <tr><th>random</th><th>selected</th><th>random</th><th>selected</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Fast-WAM</td><td>RoboTwin 2.0</td><td>91.9</td><td>90.0</td><td><b>85.6</b></td><td>91.8</td><td><b>90.5</b></td></tr>
-          <tr><td>Motus</td><td>RoboTwin 2.0</td><td>88.7</td><td>81.7</td><td><b>74.9</b></td><td>85.0</td><td><b>75.8</b></td></tr>
-          <tr><td>OpenWAM-α</td><td>LIBERO</td><td>99.3</td><td>98.6</td><td><b>91.9</b></td><td>98.2</td><td><b>72.4</b></td></tr>
-          <tr><td>Cosmos3-Edge</td><td>LIBERO</td><td>98.0</td><td>81.9</td><td><b>51.7</b></td><td>96.6</td><td><b>37.5</b></td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="card-foot center">Values are success rates (%). The size of each drop depends on how the model routes video information to actions. For example, Motion Heads matter most when actions depend on predicted future frames.</p>
   </div>
 </section>
 
@@ -380,7 +379,7 @@
 <section class="section" id="real">
   <div class="container">
     <header class="sec-head">
-      <p class="eyebrow"><i class="cell" aria-hidden="true"></i>05</p>
+      <p class="eyebrow"><i class="cell" aria-hidden="true"></i>06</p>
       <h2 class="section-title">Real-robot manipulation</h2>
       <p class="lead">This uses a Franka Panda with a third-person ZED 2i and a wrist-mounted ZED Mini. Policies are adapted on four seen tasks (100 teleoperated demos each). They are tested on those four tasks and on four unseen tasks that recombine the same objects into new goals. Each task gets 20 rollouts.</p>
     </header>
@@ -417,7 +416,6 @@
         <p class="instruction" id="rb-instruction"></p>
         <figure class="clip" id="rb-clip"><video muted loop playsinline preload="none" width="1280" height="480"></video></figure>
         <p class="clip-note rb-note">One successful Zero-WAM rollout at 2× speed, with the pauses for model inference cut: third-person camera, wrist camera, and the frame the model predicted. The label in the corner names the method that produced the clip.</p>
-        <div class="counts" id="rb-counts"></div>
       </div>
     </div>
   </div>
@@ -427,7 +425,7 @@
 <section class="section" id="bibtex">
   <div class="container">
     <header class="sec-head">
-      <p class="eyebrow"><i class="cell" aria-hidden="true"></i>06</p>
+      <p class="eyebrow"><i class="cell" aria-hidden="true"></i>07</p>
       <h2 class="section-title">BibTeX</h2>
     </header>
     <div class="bib">

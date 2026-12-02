@@ -63,29 +63,21 @@
   };
   const REAL_TASKS = [
     { id: "strawberry_plate", name: "Strawberry plate", split: "seen",
-      instr: "pick up the strawberry plush and put it on the blue plate",
-      zero: [18, 17, 19], lingbot: [18, 17, 20] },
+      instr: "pick up the strawberry plush and put it on the blue plate" },
     { id: "red_cube_plate", name: "Red cube on plate", split: "seen",
-      instr: "put the red cube on the blue plate",
-      zero: [17, 17, 20], lingbot: [16, 15, 19] },
+      instr: "put the red cube on the blue plate" },
     { id: "two_plushies", name: "Two plushies", split: "seen",
-      instr: "take the lemon plush out of the bowl and put it on the table, then put the strawberry plush in the bowl",
-      zero: [16, 15, 15], lingbot: [11, 10, 13] },
+      instr: "take the lemon plush out of the bowl and put it on the table, then put the strawberry plush in the bowl" },
     { id: "cube_drawer", name: "Cube drawer", split: "seen",
-      instr: "take the red cube out of the drawer, put it on the table, and close the drawer",
-      zero: [13, 13, 16], lingbot: [14, 15, 15] },
+      instr: "take the red cube out of the drawer, put it on the table, and close the drawer" },
     { id: "swap_plushies", name: "Swap plushies", split: "unseen",
-      instr: "take the strawberry plush out of the bowl and put it on the table, then put the lemon plush in the bowl",
-      zero: [7, 8, 10], lingbot: [10, 11, 14] },
+      instr: "take the strawberry plush out of the bowl and put it on the table, then put the lemon plush in the bowl" },
     { id: "lemon_plate", name: "Lemon plate", split: "unseen",
-      instr: "put the lemon plush on the blue plate",
-      zero: [13, 15, 18], lingbot: [11, 14, 17] },
+      instr: "put the lemon plush on the blue plate" },
     { id: "lemon_drawer", name: "Lemon drawer", split: "unseen",
-      instr: "take the lemon plush out of the drawer, put it on the table, and close the drawer",
-      zero: [10, 13, 13], lingbot: [9, 11, 14] },
+      instr: "take the lemon plush out of the drawer, put it on the table, and close the drawer" },
     { id: "strawberry_drawer", name: "Strawberry drawer", split: "unseen",
-      instr: "take the strawberry plush out of the drawer, put it on the table, and close the drawer",
-      zero: [9, 12, 14], lingbot: [10, 13, 13] },
+      instr: "take the strawberry plush out of the drawer, put it on the table, and close the drawer" },
   ];
 
   // Video loops (static/videos). Each set is one stage with a chip per clip.
@@ -106,13 +98,13 @@
     ],
     "nih-stage": [
       vid("heads", "ni_pair_place_object_stand", "Place object on stand", 1600, 668,
-        { col: ["ni_col_place_object_stand", 1040, 388], alt: "Attention of Next-Interaction Head L10h23 stays on the object until it is grasped, then moves to the stand; unselected head L10h12 is diffuse throughout." }),
+        { col: ["ni_col_place_object_stand", 1040, 388], alt: "Attention of Next-Interaction Head L10h23 stays on the object until it is grasped, then moves to the stand; random head L10h12 is diffuse throughout." }),
       vid("heads", "ni_pair_place_object_scale", "Place object on scale", 1600, 668,
-        { col: ["ni_col_place_object_scale", 1040, 388], alt: "Attention of Next-Interaction Head L10h23 stays on the red object, then moves to the scale after the grasp; unselected head L10h12 is diffuse." }),
+        { col: ["ni_col_place_object_scale", 1040, 388], alt: "Attention of Next-Interaction Head L10h23 stays on the red object, then moves to the scale after the grasp; random head L10h12 is diffuse." }),
       vid("heads", "ni_pair_place_container_plate", "Place container on plate", 1600, 668,
-        { alt: "Attention of Next-Interaction Head L10h23 stays on the container, then moves to the plate after the grasp; unselected head L10h12 is diffuse." }),
+        { alt: "Attention of Next-Interaction Head L10h23 stays on the container, then moves to the plate after the grasp; random head L10h12 is diffuse." }),
       vid("heads", "ni_mean24_pair_move_stapler_pad", "All 24 heads, averaged", 1600, 668,
-        { alt: "The mean attention of all 24 Next-Interaction Heads moves from the stapler to the mat once the stapler is grasped; unselected head L10h12 is diffuse." }),
+        { alt: "The mean attention of all 24 Next-Interaction Heads moves from the stapler to the mat once the stapler is grasped; random head L10h12 is diffuse." }),
     ],
     "mot-stage": [
       vid("heads", "motion_stage_stack_blocks_two", "Stack blocks two", 1600, 396,
@@ -126,35 +118,29 @@
       vid("heads", "motion_stage_move_stapler_pad", "Move stapler to pad", 1600, 396,
         { alt: "The motion field of Motion Head L7h0 follows the optical flow while the arm moves a stapler to a pad; random head L7h20 does not." }),
     ],
+    // One HeadLight rollout per unseen task; plays once (data-once on the video)
+    "six": [
+      vid("sim", "sim_headlight_6tasks", "Six unseen tasks", 1600, 800, { col: ["sim_headlight_6tasks_col", 1040, 1180],
+        alt: "Zero-WAM with HeadLight completing the six unseen RoboTwin tasks, one rollout per task." }),
+    ],
     // Head removal at inference (Zero-WAM after full FT, unseen RoboTwin tasks)
     "abl-scene": [
       vid("ablation", "same_scene_cup_100067", "Place empty cup", 1600, 828, {
         col: ["same_scene_cup_100067_col", 1040, 808],
-        note: "One unseen scene that the policy solves, run again with heads removed. Only the removed heads differ. With random heads removed, the cup lands on the coaster. Without the <span class=\"c-nih\">Next-Interaction Heads</span> the gripper knocks it over. Without the <span class=\"c-mot\">Motion Heads</span> the arm never reaches it.",
+        note: "One unseen scene that the policy solves, run again with heads removed. Only the removed heads differ. With random heads removed the cup still lands on the coaster, with 48 removed on a second grasp. Without the <span class=\"c-nih\">Next-Interaction Heads</span> the gripper tips the cup over and goes to the coaster empty. Without the <span class=\"c-mot\">Motion Heads</span> the gripper comes down beside the cup and leaves without it.",
         alt: "Rollouts on one scene: with no heads or with 24 or 48 random heads removed the cup is placed; with the 24 Next-Interaction Heads or the 48 Motion Heads removed the rollout fails." }),
       vid("ablation", "same_scene_stapler_100020", "Move stapler to pad", 1600, 828, {
         col: ["same_scene_stapler_100020_col", 1040, 808],
-        note: "One unseen scene that the policy solves, run again with heads removed. Only the removed heads differ. With random heads removed, the stapler goes onto the pad. Without the <span class=\"c-nih\">Next-Interaction Heads</span> the grasp misses and the arm goes to the pad empty. Without the <span class=\"c-mot\">Motion Heads</span> the arm nudges the stapler and stalls.",
+        note: "One unseen scene that the policy solves, run again with heads removed. Only the removed heads differ. With random heads removed, the stapler goes onto the pad. Without the <span class=\"c-nih\">Next-Interaction Heads</span> the gripper closes on the end of the stapler, lifts away without it, and goes to the pad empty. Without the <span class=\"c-mot\">Motion Heads</span> the arm bumps the stapler and leaves.",
         alt: "Rollouts on one scene: with no heads or with 24 or 48 random heads removed the stapler is moved; with the 24 Next-Interaction Heads or the 48 Motion Heads removed the rollout fails." }),
       vid("ablation", "exec_vs_pred_seal_100154", "Predicted frames: stamp seal", 1600, 828, {
         col: ["exec_vs_pred_seal_100154_col", 1040, 808],
-        note: "Top: what the robot does. Bottom: the frames the model predicts. With 48 random heads removed, the prediction tracks the grasp. Without the 48 <span class=\"c-mot\">Motion Heads</span> the predicted arm smears, and the gripper never closes on the seal.",
-        alt: "Executed and predicted frames with 48 random heads removed and with the 48 Motion Heads removed; the prediction degrades and the rollout fails in the second case." }),
+        note: "Top: what the robot does. Bottom: the frames the model predicts. With 48 random heads removed, the prediction tracks the grasp. Without the 48 <span class=\"c-mot\">Motion Heads</span> the prediction turns into a dark blob sweeping across the table, and the real arm never touches the seal.",
+        alt: "Executed and predicted frames with no heads removed, with the 48 Motion Heads removed, and with 48 random heads removed; without the Motion Heads the prediction degrades and the rollout fails." }),
       vid("ablation", "exec_vs_pred_cup_100107", "Predicted frames: place empty cup", 1600, 828, {
         col: ["exec_vs_pred_cup_100107_col", 1040, 808],
-        note: "Top: what the robot does. Bottom: the frames the model predicts. With 48 random heads removed, the prediction tracks the grasp. Without the 48 <span class=\"c-mot\">Motion Heads</span> the predicted arm and cup smear, and the arm never reaches the cup.",
-        alt: "Executed and predicted frames with 48 random heads removed and with the 48 Motion Heads removed; the prediction degrades and the rollout fails in the second case." }),
-    ],
-    "abl-wall": [
-      vid("ablation", "wall_motion_tall", "48 Motion Heads", 1600, 718, {
-        note: "Sixty unseen scenes with no heads removed (top), 48 random heads removed (middle) and the 48 <span class=\"c-mot\">Motion Heads</span> removed (bottom). Each scene keeps its place in all three blocks. They are ten scenes per task, chosen without regard to outcome. Every tile is a recorded rollout at 3× speed, and the counters count these tiles.",
-        alt: "Sixty rollouts with no heads removed, with 48 random heads removed, and with the 48 Motion Heads removed; in the last block every rollout fails." }),
-      vid("ablation", "wall_ni_tall", "24 Next-Interaction Heads", 1600, 718, {
-        note: "Sixty unseen scenes with no heads removed (top), 24 random heads removed (middle) and the 24 <span class=\"c-nih\">Next-Interaction Heads</span> removed (bottom). Each scene keeps its place in all three blocks. They are ten scenes per task, chosen without regard to outcome. Every tile is a recorded rollout at 3× speed, and the counters count these tiles.",
-        alt: "Sixty rollouts with no heads removed, with 24 random heads removed, and with the 24 Next-Interaction Heads removed; fewer succeed in the last block." }),
-      vid("ablation", "budget_sweep_motion", "12 to 48 heads", 1600, 430, {
-        note: "Twelve scenes that the policy solves with no heads or with 48 random heads removed, run again with 0, 12, 24, 36 or 48 <span class=\"c-mot\">Motion Heads</span> removed (top row) and with as many random heads removed (bottom row). Success falls step by step with the Motion Heads and holds with random heads.",
-        alt: "Twelve scenes with increasing numbers of Motion Heads or random heads removed; success falls only when Motion Heads are removed." }),
+        note: "Top: what the robot does. Bottom: the frames the model predicts. With 48 random heads removed, the prediction tracks the grasp. Without the 48 <span class=\"c-mot\">Motion Heads</span> the predicted arm and cup smear into a streak, and the real arm passes over the cup without grasping it.",
+        alt: "Executed and predicted frames with no heads removed, with the 48 Motion Heads removed, and with 48 random heads removed; without the Motion Heads the prediction degrades and the rollout fails." }),
     ],
     // Same seed, Zero-WAM after Full FT vs. after HeadLight (main evaluation recordings)
     "sim-pair": [
@@ -303,18 +289,6 @@
       const clip = $("#rb-clip");
       initClip(clip).load({ src: `static/videos/real/real_${t.id}.mp4`, poster: `static/videos/real/real_${t.id}.jpg`, w: 1280, h: 480 });
       $("video", clip).setAttribute("aria-label", `Real-robot rollout: ${t.instr}`);
-      $("#rb-counts").innerHTML = ["zero", "lingbot"].map((bb) => `
-        <div class="count-block">
-          <h4>${SIM[bb].label} · successes out of 20</h4>
-          ${["ft", "lora", "hl"].map((m, i) => {
-            const n = t[bb][i];
-            return `<div class="count-row${m === "hl" ? " is-hl" : ""}">
-              <span class="name">${METHOD_LABEL[m]}</span>
-              <span class="dots" style="--fill:${C[m]}" aria-hidden="true">${Array.from({ length: 20 }, (_, j) => `<i class="${j < n ? "on" : ""}"></i>`).join("")}</span>
-              <span class="num">${n}/20</span>
-            </div>`;
-          }).join("")}
-        </div>`).join("");
     };
 
     root.addEventListener("click", (e) => {
@@ -328,45 +302,65 @@
   // Muted loops. A clip fetches its file the first time it comes on screen and plays only while it is
   // visible. [data-clipset="<key>"] builds its chips from CLIPS[key]; a lone .clip with a
   // <video data-src> works without a set. With reduced motion, clips start paused.
+  // <video data-once> plays through once, stops on its last frame, and replays only on request.
   const reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const CLIP_ICONS =
     '<svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1h3.6v12H2zM8.4 1H12v12H8.4z"/></svg>' +
-    '<svg class="i-play" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 1 12.5 7l-10 6z"/></svg>';
+    '<svg class="i-play" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 1 12.5 7l-10 6z"/></svg>' +
+    '<svg class="i-replay" viewBox="0 0 14 14" aria-hidden="true"><path d="M11.6 7.4A4.6 4.6 0 1 1 7 2.8h1.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M7.9.4l3.1 2.4-3.1 2.4z"/></svg>' +
+    '<span>Replay</span>';
 
   function initClip(clip) {
     if (clip._clip) return clip._clip;
     const v = $("video", clip);
     if (!v) return null;
-    v.muted = true; v.loop = true; v.playsInline = true;
+    const once = v.hasAttribute("data-once");
+    v.muted = true; v.loop = !once; v.playsInline = true;
     const bar = document.createElement("div");
     bar.className = "clip-bar"; bar.innerHTML = "<i></i>";
     const btn = document.createElement("button");
     btn.type = "button"; btn.className = "clip-btn"; btn.innerHTML = CLIP_ICONS;
     clip.append(bar, btn);
     const fill = bar.firstChild;
-    let onScreen = false, userPaused = reduced, raf = 0;
+    let onScreen = false, userPaused = reduced, ended = false, raf = 0;
 
     const paint = () => {
       if (v.duration) fill.style.transform = `scaleX(${v.currentTime / v.duration})`;
       raf = v.paused ? 0 : requestAnimationFrame(paint);
     };
     const sync = () => {
-      if (onScreen && !userPaused) {
+      if (ended) {
+        // stays on its last frame until asked to replay
+      } else if (onScreen && !userPaused) {
         if (!v.getAttribute("src") && v.dataset.src) v.src = v.dataset.src;
         const p = v.play();
         if (p && p.catch) p.catch(() => {});
       } else {
         v.pause();
       }
-      clip.classList.toggle("is-paused", userPaused);
-      btn.setAttribute("aria-label", userPaused ? "Play video" : "Pause video");
+      clip.classList.toggle("is-paused", userPaused && !ended);
+      clip.classList.toggle("is-ended", ended);
+      btn.setAttribute("aria-label", ended ? "Replay video" : userPaused ? "Play video" : "Pause video");
     };
-    const toggle = () => { userPaused = !userPaused; sync(); };
+    const toggle = () => {
+      if (ended) { ended = false; userPaused = false; v.currentTime = 0; }
+      else userPaused = !userPaused;
+      sync();
+    };
+    v.addEventListener("ended", () => { ended = true; fill.style.transform = "scaleX(1)"; sync(); });
     v.addEventListener("play", () => { if (!raf) raf = requestAnimationFrame(paint); });
     btn.addEventListener("click", toggle);
     v.addEventListener("click", toggle);
     if ("IntersectionObserver" in window) {
-      new IntersectionObserver((es) => { onScreen = es[es.length - 1].isIntersecting; sync(); }, { threshold: 0.2 }).observe(clip);
+      // a one-shot clip waits until most of it is in view, so its start is not missed
+      // (60% of the clip, or 60% of the viewport when the clip is taller than the screen)
+      new IntersectionObserver((es) => {
+        const e = es[es.length - 1];
+        onScreen = once
+          ? e.intersectionRatio >= 0.6 || (!!e.rootBounds && e.intersectionRect.height >= 0.6 * e.rootBounds.height)
+          : e.isIntersecting;
+        sync();
+      }, { threshold: once ? [0.2, 0.4, 0.6] : 0.2 }).observe(clip);
     } else {
       onScreen = true;
     }
@@ -378,6 +372,7 @@
         v.poster = item.poster || "";
         v.dataset.src = item.src;
         v.removeAttribute("src"); v.load();
+        ended = false;
         fill.style.transform = "scaleX(0)";
         sync();
       },
