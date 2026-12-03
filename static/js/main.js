@@ -45,15 +45,16 @@
   ];
 
   // Table 2
+  // Table: complementarity of the two pathways (Zero-WAM, unseen tasks); sep = rule above the row, ctl = control row
   const PATHWAYS = [
-    { name: "Unadapted", v: 44.95, sd: 0.79, fill: C.base },
-    { name: "Full FT", sub: "10.0B params", v: 57.89, sd: 0.77, fill: C.ft },
-    { name: "Next-Interaction only", sub: "37.8M", v: 56.17, sd: 0.14, fill: C.nih, divider: true },
-    { name: "random-head control", sub: "37.8M", v: 52.22, sd: 0.44, fill: C.rand },
-    { name: "Motion only", sub: "75.5M", v: 56.11, sd: 1.36, fill: C.mot },
-    { name: "random-head control", sub: "75.5M", v: 54.33, sd: 1.65, fill: C.rand },
-    { name: "Both, random heads", sub: "113.3M", v: 57.33, sd: 1.89, fill: C.rand, divider: true },
-    { name: "Both (HeadLight)", sub: "113.3M", v: 62.28, sd: 2.30, fill: C.hl, hl: true },
+    { name: "None (Zero-WAM)", p: "–", v: 44.95, sd: 0.79 },
+    { name: "All (Full FT)", p: "10.0B", v: 57.89, sd: 0.77 },
+    { name: "<span class=\"c-nih\">Next-Interaction Heads</span> only", p: "37.8M", v: 56.17, sd: 0.14, sep: true },
+    { name: "random-head control", p: "37.8M", v: 52.22, sd: 0.44, ctl: true },
+    { name: "<span class=\"c-mot\">Motion Heads</span> only", p: "75.5M", v: 56.11, sd: 1.36 },
+    { name: "random-head control", p: "75.5M", v: 54.33, sd: 1.65, ctl: true },
+    { name: "Both, random-head control", p: "113.3M", v: 57.33, sd: 1.89, sep: true },
+    { name: "Both (HeadLight)", p: "113.3M", v: 62.28, sd: 2.30, hl: true },
   ];
 
   // Fig. 8 / Table 8
@@ -200,11 +201,6 @@
   /* ------------------------------------------------------ results: Table 1 */
   function renderSim(key) {
     const d = SIM[key];
-    hbars($("#avg-chart"), d.rows.map((r) => ({
-      name: r.key === "base" ? "Unadapted" : METHOD_LABEL[r.key],
-      sub: r.key === "base" ? d.label : "",
-      v: r.avg[0], sd: r.avg[1], fill: C[r.key], hl: r.key === "hl",
-    })), 70);
 
     // best per column (ties bolded)
     const cols = TASKS.length + 1;
@@ -232,23 +228,42 @@
     });
   });
 
+  /* ------------------------------------------------ pathway table */
+  function renderPathways() {
+    const best = Math.max(...PATHWAYS.map((r) => r.v));
+    $("#pathway-table").innerHTML = `
+      <thead><tr><th>Adapted heads</th><th>Params</th><th>Success (%)</th></tr></thead>
+      <tbody>${PATHWAYS.map((r) => {
+        const txt = `${f2(r.v)}<span class="pm">±${f2(r.sd)}</span>`;
+        const cls = [r.hl ? "is-hl" : "", r.sep ? "sep" : ""].filter(Boolean).join(" ");
+        return `
+        <tr${cls ? ` class="${cls}"` : ""}>
+          <td${r.ctl ? ' class="ctl"' : ""}>${r.name}</td><td>${r.p}</td><td>${r.v === best ? `<b>${txt}</b>` : txt}</td>
+        </tr>`;
+      }).join("")}
+      </tbody>`;
+  }
+
   /* ------------------------------------------------ real-robot grouped bars */
+  // Value axis as in the paper's figure (fig/real/make_real_setup_figure.py): 30 to 90, ticks every 20, grid every 10
+  const RMIN = 30, RMAX = 90;
+  const ry = (v) => ((v - RMIN) / (RMAX - RMIN)) * 100;
   function renderReal() {
     const el = $("#real-chart");
-    const grid = [0, 25, 50, 75, 100];
+    const ticks = [30, 50, 70, 90], grid = [40, 50, 60, 70, 80, 90];
     el.innerHTML = ["seen", "unseen"].map((split) => `
       <div class="vpanel">
         <h4>${split === "seen" ? "Seen tasks" : "Unseen tasks"}</h4>
         <div class="vchart">
-          <div class="vaxis">${grid.map((g) => `<span style="bottom:${g}%">${g}</span>`).join("")}</div>
+          <div class="vaxis">${ticks.map((g) => `<span style="bottom:${ry(g)}%">${g}</span>`).join("")}</div>
           <div class="vplot">
-            ${grid.slice(1).map((g) => `<div class="gl" style="bottom:${g}%"></div>`).join("")}
+            ${grid.map((g) => `<div class="gl" style="bottom:${ry(g)}%"></div>`).join("")}
             ${["zero", "lingbot"].map((bb) => `
               <div class="vgroup">
                 ${["ft", "lora", "hl"].map((m) => {
                   const v = REAL_AVG[split][bb][m];
                   const tip = `<b>${METHOD_LABEL[m]}</b> · ${SIM[bb].label}<br>${f2(v)}% avg. success (${split})`;
-                  return `<div class="vbar${m === "hl" ? " lit" : ""}" tabindex="0" style="--fill:${C[m]}" data-h="${v}%" data-tip="${tip.replace(/"/g, "&quot;")}" aria-label="${METHOD_LABEL[m]}, ${SIM[bb].label}, ${split}: ${v} percent"><span>${fmt(v)}</span></div>`;
+                  return `<div class="vbar${m === "hl" ? " lit" : ""}" tabindex="0" style="--fill:${C[m]}" data-h="${ry(v)}%" data-tip="${tip.replace(/"/g, "&quot;")}" aria-label="${METHOD_LABEL[m]}, ${SIM[bb].label}, ${split}: ${v} percent"><span>${fmt(v)}</span></div>`;
                 }).join("")}
               </div>`).join("")}
           </div>
@@ -533,7 +548,7 @@
   /* ---------------------------------------------------------------- init */
   renderSim("zero");
   hbars($("#ablation-chart"), ABLATION, 70);
-  hbars($("#pathway-chart"), PATHWAYS, 70);
+  renderPathways();
   renderReal();
   renderBrowser();
   initClipsets();

@@ -608,6 +608,8 @@ table.data .pm { color: var(--muted); font-size: .74rem; margin-left: 2px; }
 table.data th.grp { border-bottom: 2px solid; }
 th.c-nih-bg { color: var(--nih) !important; border-color: var(--nih) !important; }
 th.c-mot-bg { color: var(--mot) !important; border-color: var(--mot) !important; }
+table.data tr.sep td { border-top: 1px solid var(--line-strong); }
+table.data td.ctl { padding-left: 30px; color: var(--ink-soft); }
 table.data.compact { border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); }
 
 /* ============================== VIDEO ==============================
@@ -847,4 +849,7 @@ table.data.compact { border-top: 1px solid var(--line-strong); border-bottom: 1p
   .hbar-label { font-size: .78rem; }
   .vbar { width: 28px; }
   .vbar span { font-size: .64rem; }
+  #pathway-table th, #pathway-table td { padding: 9px 6px; }
+  #pathway-table td:first-child { white-space: normal; padding-left: 8px; }
+  #pathway-table td.ctl { padding-left: 20px; }
 }

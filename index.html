@@ -126,7 +126,7 @@
     <figure class="clipset clip-hero" data-clipset="duo">
       <div class="clip"><video muted loop playsinline preload="none"></video></div>
       <div class="chips clip-chips" role="group" aria-label="Episode"></div>
-      <figcaption class="clip-note">One Zero-WAM episode at 0.75× speed, seen by one head of each family. Left: attention of a <span class="c-nih">Next-Interaction Head</span>. The white box is where the robot will grasp or release next. Right: the attention-induced motion field of a <span class="c-mot">Motion Head</span>, one arrow per video token.</figcaption>
+      <figcaption class="clip-note">One Zero-WAM episode at 0.5× speed, seen by one head of each family. Left: attention of a <span class="c-nih">Next-Interaction Head</span>. The white box is where the robot will grasp or release next. Right: the attention-induced motion field of a <span class="c-mot">Motion Head</span>, one arrow per video token.</figcaption>
     </figure>
 
     <div class="stats">
@@ -212,7 +212,7 @@
         <figure class="clipset" data-clipset="nih-stage">
           <div class="clip"><video muted loop playsinline preload="none"></video></div>
           <div class="chips clip-chips" role="group" aria-label="Episode"></div>
-          <figcaption class="clip-note">Zero-WAM on RoboTwin episodes at 0.75× speed. Left: Next-Interaction Head L10h23. Right: random head L10h12 from the same layer. The white box is the ground-truth location of the robot's next grasp or release, taken from the recorded episode. The strip below tracks the share of attention inside it.</figcaption>
+          <figcaption class="clip-note">Zero-WAM on RoboTwin episodes at 0.5× speed. Left: Next-Interaction Head L10h23. Right: random head L10h12 from the same layer. The white box is the ground-truth location of the robot's next grasp or release, taken from the recorded episode. The strip below tracks the share of attention inside it.</figcaption>
         </figure>
         <details class="stills">
           <summary>Paper figure</summary>
@@ -338,32 +338,24 @@
 
     <div class="card">
       <div class="card-head">
-        <h3>Average success on unseen tasks</h3>
+        <h3>Success on unseen tasks</h3>
         <div class="seg" role="group" aria-label="Backbone" data-backbone-toggle>
           <button aria-pressed="true" data-backbone="zero">Zero-WAM</button>
           <button aria-pressed="false" data-backbone="lingbot">LingBot-VA</button>
         </div>
       </div>
-      <div class="legend" aria-hidden="true">
-        <span><i class="sw sw-base"></i>Unadapted</span>
-        <span><i class="sw sw-ft"></i>Full FT</span>
-        <span><i class="sw sw-lora"></i>LoRA</span>
-        <span><i class="sw sw-hl"></i>HeadLight</span>
+      <p class="card-sub">Per-task success rate (%, mean ± std over 3 seeds).</p>
+      <div class="table-wrap">
+        <table class="data" id="task-table"></table>
       </div>
-      <div class="hbars" id="avg-chart"></div>
-
-      <details class="table-toggle" open>
-        <summary>Per-task success rate (%, mean ± std over 3 seeds)</summary>
-        <div class="table-wrap">
-          <table class="data" id="task-table"></table>
-        </div>
-      </details>
     </div>
 
     <div class="card">
       <h3>The two pathways are complementary</h3>
-      <p class="card-sub">Zero-WAM, unseen tasks. Each pathway is compared with an equally sized random-head control.</p>
-      <div class="hbars" id="pathway-chart"></div>
+      <p class="card-sub">Zero-WAM, unseen tasks. Each pathway is compared with an equally sized random-head control. Success rate (%, mean ± std over 3 seeds).</p>
+      <div class="table-wrap">
+        <table class="data" id="pathway-table"></table>
+      </div>
       <p class="card-foot">Each pathway alone beats its random-head control. Combining them adds more than 6 points over either pathway alone.</p>
     </div>
 
