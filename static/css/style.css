@@ -612,6 +612,63 @@ table.data tr.sep td { border-top: 1px solid var(--line-strong); }
 table.data td.ctl { padding-left: 30px; color: var(--ink-soft); }
 table.data.compact { border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); }
 
+/* ============================== TEASER ==============================
+   The one video with sound, so it never autoplays. Until the first click it is a poster
+   with a lit play button (added by main.js); after that, the browser's own controls.
+   A hairline ring marks the frame, since the video's paper is the page's paper. */
+.teaser { margin: 0 0 clamp(40px, 5.4vw, 64px); }
+.teaser-frame {
+  position: relative; aspect-ratio: 16 / 9;
+  container-type: inline-size;       /* the play button is sized off the frame (cqw), not the window */
+  border-radius: 14px; overflow: hidden; isolation: isolate;
+  background: var(--paper-2);
+  box-shadow: 0 0 0 1px var(--line-strong), 0 28px 56px -36px rgba(58, 49, 41, .55);
+}
+.teaser video { display: block; width: 100%; height: 100%; background: var(--paper-2); }
+.teaser-play {                       /* the whole poster is the button */
+  appearance: none; cursor: pointer;
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  margin: 0; padding: 0; border: 0; background: none;
+}
+/* The poster stacks on one axis: its question, the play button under it, the running time in the
+   paper strip below the photo. */
+.teaser-disc {
+  position: absolute; left: 50%; top: 65%;
+  width: clamp(40px, 8.2vw, 88px);
+  width: clamp(40px, 8.2cqw, 88px);
+  aspect-ratio: 1;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  border: 1.5px solid var(--glow-edge);
+  background: radial-gradient(circle at 50% 40%, #fffdf6 8%, #fde3a7 82%);
+  box-shadow: 0 0 0 7px rgba(244, 189, 88, .2), 0 0 44px 8px rgba(244, 189, 88, .55), 0 14px 30px -14px rgba(58, 49, 41, .6);
+  transform: translate(-50%, -50%);
+  transition: transform .35s var(--ease), box-shadow .35s ease;
+}
+.teaser-disc svg { width: 32%; height: auto; margin-left: 8%; fill: var(--ink); }
+.teaser-play:hover .teaser-disc {
+  transform: translate(-50%, -50%) scale(1.07);
+  box-shadow: 0 0 0 10px rgba(244, 189, 88, .24), 0 0 60px 12px rgba(244, 189, 88, .72), 0 14px 30px -14px rgba(58, 49, 41, .6);
+}
+.teaser-play:active .teaser-disc { transform: translate(-50%, -50%) scale(.98); }
+.teaser-play:focus-visible { outline: none; }
+.teaser-play:focus-visible .teaser-disc { outline: 2px solid var(--focus); outline-offset: 5px; }
+.teaser-meta {                       /* running time, and that it has sound */
+  position: absolute; left: 50%; top: 91.4%;
+  transform: translate(-50%, -50%);
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 6px 10px; border-radius: 8px;
+  background: rgba(58, 49, 41, .78); color: #fffaf0;
+  font: 500 .74rem/1 var(--mono); letter-spacing: .08em;
+}
+.teaser-meta svg { width: 13px; height: 13px; flex: none; }
+@media (max-width: 640px) {          /* a phone-width frame: a thinner halo and a smaller label, so neither touches the photo's text or edge */
+  .teaser-frame { border-radius: 10px; }
+  .teaser-disc { box-shadow: 0 0 0 4px rgba(244, 189, 88, .22), 0 0 22px 4px rgba(244, 189, 88, .55), 0 8px 16px -8px rgba(58, 49, 41, .6); }
+  .teaser-meta { gap: 5px; padding: 4px 7px; border-radius: 6px; font-size: .62rem; }
+  .teaser-meta svg { width: 11px; height: 11px; }
+}
+
 /* ============================== VIDEO ==============================
    Clips are muted loops that play only while on screen. The frame is the video
    itself: rounded corners, no chrome. A hairline of light runs along the bottom

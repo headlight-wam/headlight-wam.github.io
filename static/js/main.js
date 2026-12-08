@@ -427,6 +427,31 @@
     $$(".clip").forEach(initClip);
   }
 
+  /* ---------------------------------------------------------------- teaser */
+  // The teaser has sound, so it never autoplays. Until the first click it shows its poster under a
+  // play button; after that it keeps the browser's own controls. The hero's Video button scrolls to
+  // it and starts it. Without this script the <video controls> in the page works as it is.
+  function initTeaser() {
+    const root = $(".teaser"), v = root && $("video", root);
+    if (!v) return;
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "teaser-play";
+    btn.setAttribute("aria-label", "Play the teaser video (1 minute 38 seconds, with sound)");
+    btn.innerHTML =
+      '<span class="teaser-disc"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 1 12.5 7l-10 6z"/></svg></span>' +
+      '<span class="teaser-meta"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h2.6L8 3v10L4.6 10H2z" fill="currentColor"/>' +
+      '<path d="M10.4 5.6a3.4 3.4 0 0 1 0 4.8M12.3 3.7a6 6 0 0 1 0 8.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>1:38</span>';
+    v.controls = false;
+    v.parentElement.append(btn);
+    const start = () => {
+      if (btn.isConnected) { btn.remove(); v.controls = true; }
+      const p = v.play();
+      if (p && p.catch) p.catch(() => {});
+    };
+    btn.addEventListener("click", () => { start(); v.focus({ preventScroll: true }); });
+    $$('a[href="#video"]').forEach((a) => a.addEventListener("click", start));
+  }
+
   /* ------------------------------------------------------------------ tabs */
   $$("[data-tabs]").forEach((tabs) => {
     const btns = $$('[role="tab"]', tabs);
@@ -522,7 +547,7 @@
   // IntersectionObserver they just show; reduced motion is handled in the CSS.
   function scrollEntry() {
     if (!("IntersectionObserver" in window)) return;
-    const blocks = $$(".statement, .stat, .figure:not(.flat), .sec-head, .abstract, .family, .tabs, .steps li, " +
+    const blocks = $$(".statement, .teaser, .stat, .figure:not(.flat), .sec-head, .abstract, .family, .tabs, .steps li, " +
       ".card, .sub-title, .lead.small, .table-wrap, .card-foot.center, .browser, .bib, .footer .container")
       .filter((el) => !el.closest(".hero") && !el.parentElement.closest(".card, .tabs, .browser, .family"));
     const io = new IntersectionObserver((entries) => {
@@ -552,6 +577,7 @@
   renderReal();
   renderBrowser();
   initClipsets();
+  initTeaser();
   scrollEntry();
 
   if (window.renderMathInElement) {

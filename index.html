@@ -72,6 +72,10 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 L12 4 L20 20 M7.5 13h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         arXiv
       </a>
+      <a class="btn" href="#video">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.2 8.9v6.2l5.2-3.1z" fill="currentColor"/></svg>
+        Video
+      </a>
       <a class="btn" href="https://github.com/sunrise-yuze/HeadLight" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z" fill="currentColor"/></svg>
         Code
@@ -123,10 +127,18 @@
       <p class="tldr">Pretrained World-Action Models already contain a few attention heads that track <em class="c-nih">where to interact next</em> and others that track <em class="c-mot">how the robot and objects move</em>. HeadLight finds them and fine-tunes <em>only those heads</em>. It beats full fine-tuning and LoRA on unseen tasks while updating 1.1% of the parameters.</p>
     </div>
 
-    <figure class="clipset clip-hero" data-clipset="duo">
-      <div class="clip"><video muted loop playsinline preload="none"></video></div>
-      <div class="chips clip-chips" role="group" aria-label="Episode"></div>
-      <figcaption class="clip-note">One Zero-WAM episode at 0.5× speed, seen by one head of each family. Left: attention of a <span class="c-nih">Next-Interaction Head</span>. The white box is where the robot will grasp or release next. Right: the attention-induced motion field of a <span class="c-mot">Motion Head</span>, one arrow per video token.</figcaption>
+    <!-- Teaser: the one video with sound. It never autoplays; main.js swaps the native controls for a
+         poster with a play button until the first click. Without JS the controls below just work. -->
+    <figure class="teaser" id="video">
+      <div class="teaser-frame">
+        <video controls playsinline preload="none" width="1920" height="1080"
+               poster="static/videos/teaser/headlight_teaser.jpg"
+               src="static/videos/teaser/headlight_teaser.mp4"
+               aria-label="HeadLight teaser video, 1 minute 38 seconds, with sound">
+          <a href="static/videos/teaser/headlight_teaser.mp4">Download the teaser video (MP4)</a>
+        </video>
+      </div>
+      <figcaption class="clip-note">The paper in 98 seconds. Plays with sound.</figcaption>
     </figure>
 
     <div class="stats">
@@ -176,6 +188,12 @@
       <h2 class="section-title">Two families of specialized heads</h2>
       <p class="lead">Manipulation alternates between discrete contact events (grasp, release) and continuous motion. We score every one of the 720 video attention heads in a frozen WAM on both axes. A small, disjoint set of heads stands out on each.</p>
     </header>
+
+    <figure class="clipset clip-hero" data-clipset="duo">
+      <div class="clip"><video muted loop playsinline preload="none"></video></div>
+      <div class="chips clip-chips" role="group" aria-label="Episode"></div>
+      <figcaption class="clip-note">One Zero-WAM episode at 0.5× speed, seen by one head of each family. Left: attention of a <span class="c-nih">Next-Interaction Head</span>. The white box is where the robot will grasp or release next. Right: the attention-induced motion field of a <span class="c-mot">Motion Head</span>, one arrow per video token.</figcaption>
+    </figure>
 
     <div class="family-grid">
       <article class="family nih">
